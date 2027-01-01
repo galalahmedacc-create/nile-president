@@ -107,8 +107,8 @@
         '<div class="brand-txt"><b>جمهورية النيل</b><i>مكتب الرئيس</i></div></div>' +
       '<div style="display:flex;align-items:center;gap:8px">' +
         '<div class="meta-pill">' + ic('clock', 'width:12px;height:12px;stroke:var(--faint);fill:none;stroke-width:1.4') +
-          '<b>' + S.day + '</b><span>/ ' + (N.TERM_DAYS * N.TERMS) + '</span>' +
-          '<span style="color:var(--line3)">|</span><span>الفترة</span><b>' + S.term + '</b><span>/ ' + N.TERMS + '</span></div>' +
+          '<span>اليوم</span><b>' + S.day + '</b>' +
+          '<span style="color:var(--line3)">·</span><span>الفترة</span><b>' + S.term + '</b><span>من ' + N.TERMS + '</span></div>' +
         (showSound ? '<button class="icon-btn' + (soundOn ? ' on' : '') + '" data-act="sound" aria-label="الصوت">' + ic(soundOn ? 'volume' : 'mute') + '</button>' : '') +
       '</div></div>';
   }
@@ -126,7 +126,8 @@
       var arrow = x.dir === 'up'
         ? '<path d="M9 14V4M4.6 8.4L9 4l4.4 4.4"/>'
         : '<path d="M9 4v10M4.6 9.6L9 14l4.4-4.4"/>';
-      return '<span class="hint ' + cls + '"><svg viewBox="0 0 18 18">' + arrow + '</svg>' + x.name + (x.strong ? ' ⁄⁄' : '') + '</span>';
+      var svg = '<svg viewBox="0 0 18 18">' + arrow + '</svg>';
+      return '<span class="hint ' + cls + '">' + svg + (x.strong ? svg : '') + x.name + '</span>';
     }).join('') + '</span>';
   }
 
@@ -350,7 +351,6 @@
   }
   function startNew() {
     S = N.newGame(); prevStats = null; clearSave(); render();
-    toast('فترتك الأولى بدأت');
   }
   function toggleSound() {
     soundOn = !soundOn;
@@ -392,7 +392,5 @@
   if ('serviceWorker' in navigator && location.protocol === 'https:') {
     window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });
   }
-  var saved = loadSave();
   app.innerHTML = home();
-  if (saved) setTimeout(function () { toast('فيه حكم محفوظ لحد يوم ' + saved.day); }, 600);
 })();
