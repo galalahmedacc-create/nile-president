@@ -35,6 +35,36 @@
   function findCard(id) { return byId(root.DECISIONS || [], id) || byId(root.CRISES || [], id); }
   function findEvent(id) { return byId(root.EVENTS || [], id); }
 
+  function consequence(e) {
+    var p = e.p || 0, ec = e.e || 0, a = e.a || 0, s2 = e.s || 0, m = e.m || 0, parts = [];
+    if (m <= -25) parts.push('الفاتورة هتظهر في الموازنة الشهر الجاي');
+    else if (m <= -10) parts.push('الخزينة هتتحمل جزء من التكلفة');
+    if (p <= -6) parts.push('الشارع هيزعل النهاردة ومش هينسى بسرعة');
+    else if (p >= 6) parts.push('الناس هتحس بالفرق في حياتها اليومية');
+    if (ec <= -5) parts.push('الأسعار في السوق هتتأثر قبل آخر الشهر');
+    else if (ec >= 5) parts.push('تحسن الاقتصاد بياخد وقت قبل ما يوصل للبيوت');
+    if (s2 <= -4) parts.push('الإحساس بالأمان بينزل قبل ما الأرقام تنزل');
+    else if (s2 >= 5) parts.push('الشارع هيتنفس، والناس بتقيس الأمان بالإحساس');
+    if (a <= -4) parts.push('المؤسسة العسكرية هتسجل الموقف');
+    else if (a >= 5) parts.push('الجيش هيسندك، بس ده مش بيجيب أصوات');
+    if (!parts.length) parts.push('قرار محدود الأثر، بس كل حاجة بتتحسب');
+    return parts.slice(0, 2).join('، و') + '.';
+  }
+
+  function statusWord(k, v) {
+    var table = {
+      p: ['خطير', 'متوتر', 'متوسط', 'كويس', 'قوي'],
+      e: ['منهار', 'متعثر', 'متوسط', 'مستقر', 'قوي'],
+      a: ['متصدع', 'متوتر', 'متوسط', 'متماسك', 'قوي'],
+      s: ['فلتان', 'متعثر', 'متوسط', 'آمن', 'محكم']
+    }[k] || ['', '', '', '', ''];
+    if (v < 30) return table[0];
+    if (v < 45) return table[1];
+    if (v < 60) return table[2];
+    if (v < 75) return table[3];
+    return table[4];
+  }
+
   function newGame(seed) {
     seed = (seed === undefined || seed === null) ? (Date.now() % 2147483647) : seed;
     var st = {
@@ -42,21 +72,38 @@
       day: 1, term: 1,
       p: START.p, e: START.e, a: START.a, s: START.s, m: START.m,
       deck: [], cdeck: [], evdeck: [],
-      phase: 'decision', cur: null, pendingEvent: null, over: null, mercy: false,
+      phase: 'decision', cur: null, pendingEvent: null, over: null, mercy: false, flags: [], seen: [], forced: [],
       election: null, history: [], headline: 'بدأت فترتك الأولى. البلد مستنية أول قرار.'
     };
     st.cur = drawCard(st);
     return st;
   }
 
+  function eligible(st, list) {
+    var f = st.flags || [], seen = st.seen || [];
+    return list.filter(function (c) {
+      if (seen.indexOf(c.id) !== -1) return false;
+      if (c.if && f.indexOf(c.if) === -1) return false;
+      if (c.unless && f.indexOf(c.unless) !== -1) return false;
+      return true;
+    });
+  }
+  function markSeen(st, id) { if (!st.seen) st.seen = []; if (st.seen.indexOf(id) === -1) st.seen.push(id); }
   function drawCard(st) {
+    if (st.forced && st.forced.length) {
+      var forcedId = st.forced.shift();
+      markSeen(st, forcedId);
+      return forcedId;
+    }
     var crisis = rnd(st) < 0.24;
     if (crisis) {
+      if (!st.cdeck.length) st.cdeck = shuffled(st, eligible(st, root.CRISES || []).map(function (c) { return c.id; }));
       if (!st.cdeck.length) st.cdeck = shuffled(st, allCrises());
-      return st.cdeck.shift();
+      var cid = st.cdeck.shift(); markSeen(st, cid); return cid;
     }
+    if (!st.deck.length) st.deck = shuffled(st, eligible(st, root.DECISIONS || []).map(function (c) { return c.id; }));
     if (!st.deck.length) st.deck = shuffled(st, allDecisions());
-    return st.deck.shift();
+    var did = st.deck.shift(); markSeen(st, did); return did;
   }
 
   function applyEffects(st, e) {
@@ -115,7 +162,18 @@
     var opt = card.opts[idx];
     if (!opt || optionLocked(st, opt)) return null;
     applyEffects(st, opt.e);
-    var res = { title: opt.t, text: opt.out, deltas: deltaList(opt.e) };
+    if (opt.f) {
+      if (!st.flags) st.flags = [];
+      if (st.flags.indexOf(opt.f) === -1) {
+        st.flags.push(opt.f);
+        var chain = (root.DECISIONS || []).filter(function (c) { return c.if === opt.f && (st.seen || []).indexOf(c.id) === -1; });
+        if (chain.length) {
+          if (!st.forced) st.forced = [];
+          st.forced.push(chain[Math.floor(rnd(st) * chain.length)].id);
+        }
+      }
+    }
+    var res = { title: opt.t, text: opt.out, deltas: deltaList(opt.e), why: consequence(opt.e) };
     st.history.push({ day: st.day, term: st.term, title: card.title, choice: opt.t, deltas: res.deltas });
     st.headline = card.title + ' — ' + opt.t;
     checkEnd(st);
@@ -221,7 +279,7 @@
 
   root.NILE = {
     TERM_DAYS: TERM_DAYS, TERMS: TERMS, START: START, KEYS: KEYS, NAMES: NAMES, NEEDS: NEEDS,
-    income: income, drift: drift, newGame: newGame, drawCard: drawCard, choose: choose, advance: advance, runElection: runElection,
+    income: income, drift: drift, consequence: consequence, statusWord: statusWord, eligible: eligible, newGame: newGame, drawCard: drawCard, choose: choose, advance: advance, runElection: runElection,
     continueFromOutcome: continueFromOutcome, continueFromEvent: continueFromEvent,
     continueFromElection: continueFromElection, checkEnd: checkEnd, hintOf: hintOf,
     optionLocked: optionLocked, findCard: findCard, findEvent: findEvent, deltaList: deltaList
