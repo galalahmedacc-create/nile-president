@@ -99,7 +99,7 @@
       p: start.p, e: start.e, a: start.a, s: start.s, m: start.m,
       deck: [], cdeck: [], evdeck: [],
       phase: 'decision', cur: null, pendingEvent: null, over: null, mercy: false, flags: [], seen: [], forced: [],
-      election: null, history: [], headline: 'بدأت فترتك الأولى في ' + c.ar + '. البلد مستنية أول قرار.'
+      election: null, history: [], series: [{ d: 1, p: start.p, e: start.e, m: start.m }], headline: 'بدأت فترتك الأولى في ' + c.ar + '. البلد مستنية أول قرار.'
     };
     st.cur = drawCard(st);
     return st;
@@ -237,6 +237,8 @@
     // إيرادات الدولة اليومية: بتزيد كل ما الاقتصاد يبقى أحسن
     st.m += income(st);
     drift(st);
+    if (!st.series) st.series = [];
+    st.series.push({ d: st.day, p: Math.round(st.p), e: Math.round(st.e), m: Math.round(st.m) });
     if (st.m < 0) st.e = clamp(st.e - 1.2, 0, 100);
     if (checkEnd(st)) { st.phase = 'over'; return; }
     if (st.day % TERM_DAYS === 0) {
