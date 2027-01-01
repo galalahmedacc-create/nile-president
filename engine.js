@@ -25,14 +25,38 @@
     }
     return a;
   }
+  function country(code) {
+    var list = root.COUNTRIES || [];
+    for (var i = 0; i < list.length; i++) if (list[i].code === code) return list[i];
+    return list[0];
+  }
   function allDecisions() { return (root.DECISIONS || []).map(function (d) { return d.id; }); }
+  function pool(st) {
+    var base = (root.DECISIONS || []).filter(function (c) { return !c.c || c.c === st.country; });
+    var extra = (root.COUNTRY_CARDS && root.COUNTRY_CARDS[st.country]) || [];
+    return base.concat(extra);
+  }
+  function startStats(c) {
+    var gdpPc = c.gdp / c.pop;
+    var people = 62 - (c.infl >= 20 ? 8 : c.infl >= 10 ? 4 : 0) - (c.unemp >= 15 ? 7 : c.unemp >= 9 ? 4 : 0);
+    var economy = 60 - (c.infl >= 20 ? 9 : c.infl >= 10 ? 5 : c.infl >= 5 ? 2 : 0) - (gdpPc < 3000 ? 6 : gdpPc < 8000 ? 2 : 0);
+    var army = 46 + Math.min(28, c.milpers / 35000);
+    var security = 60 - (c.unemp >= 15 ? 6 : 0) - (c.pop > 200000000 ? 2 : 0);
+    return { p: clamp(people, 42, 70), e: clamp(economy, 40, 74), a: clamp(army, 46, 80), s: clamp(security, 46, 66), m: 140 };
+  }
   function allCrises() { return (root.CRISES || []).map(function (d) { return d.id; }); }
   function allEvents() { return (root.EVENTS || []).map(function (d) { return d.id; }); }
   function byId(list, id) {
     for (var i = 0; i < list.length; i++) if (list[i].id === id) return list[i];
     return null;
   }
-  function findCard(id) { return byId(root.DECISIONS || [], id) || byId(root.CRISES || [], id); }
+  function findCard(id) {
+    var hit = byId(root.DECISIONS || [], id) || byId(root.CRISES || [], id);
+    if (hit) return hit;
+    var cc = root.COUNTRY_CARDS || {};
+    for (var k in cc) { hit = byId(cc[k], id); if (hit) return hit; }
+    return null;
+  }
   function findEvent(id) { return byId(root.EVENTS || [], id); }
 
   function consequence(e) {
@@ -65,15 +89,17 @@
     return table[4];
   }
 
-  function newGame(seed) {
+  function newGame(seed, code) {
     seed = (seed === undefined || seed === null) ? (Date.now() % 2147483647) : seed;
+    var c = country(code || 'EG');
+    var start = startStats(c);
     var st = {
-      v: 1, seed: seed, rng: seed | 0,
+      v: 2, seed: seed, rng: seed | 0, country: c.code,
       day: 1, term: 1,
-      p: START.p, e: START.e, a: START.a, s: START.s, m: START.m,
+      p: start.p, e: start.e, a: start.a, s: start.s, m: start.m,
       deck: [], cdeck: [], evdeck: [],
       phase: 'decision', cur: null, pendingEvent: null, over: null, mercy: false, flags: [], seen: [], forced: [],
-      election: null, history: [], headline: 'بدأت فترتك الأولى. البلد مستنية أول قرار.'
+      election: null, history: [], headline: 'بدأت فترتك الأولى في ' + c.ar + '. البلد مستنية أول قرار.'
     };
     st.cur = drawCard(st);
     return st;
@@ -101,7 +127,7 @@
       if (!st.cdeck.length) st.cdeck = shuffled(st, allCrises());
       var cid = st.cdeck.shift(); markSeen(st, cid); return cid;
     }
-    if (!st.deck.length) st.deck = shuffled(st, eligible(st, root.DECISIONS || []).map(function (c) { return c.id; }));
+    if (!st.deck.length) st.deck = shuffled(st, eligible(st, pool(st)).map(function (c) { return c.id; }));
     if (!st.deck.length) st.deck = shuffled(st, allDecisions());
     var did = st.deck.shift(); markSeen(st, did); return did;
   }
@@ -166,7 +192,7 @@
       if (!st.flags) st.flags = [];
       if (st.flags.indexOf(opt.f) === -1) {
         st.flags.push(opt.f);
-        var chain = (root.DECISIONS || []).filter(function (c) { return c.if === opt.f && (st.seen || []).indexOf(c.id) === -1; });
+        var chain = pool(st).filter(function (c) { return c.if === opt.f && (st.seen || []).indexOf(c.id) === -1; });
         if (chain.length) {
           if (!st.forced) st.forced = [];
           st.forced.push(chain[Math.floor(rnd(st) * chain.length)].id);
@@ -279,7 +305,7 @@
 
   root.NILE = {
     TERM_DAYS: TERM_DAYS, TERMS: TERMS, START: START, KEYS: KEYS, NAMES: NAMES, NEEDS: NEEDS,
-    income: income, drift: drift, consequence: consequence, statusWord: statusWord, eligible: eligible, newGame: newGame, drawCard: drawCard, choose: choose, advance: advance, runElection: runElection,
+    income: income, drift: drift, country: country, pool: pool, startStats: startStats, consequence: consequence, statusWord: statusWord, eligible: eligible, newGame: newGame, drawCard: drawCard, choose: choose, advance: advance, runElection: runElection,
     continueFromOutcome: continueFromOutcome, continueFromEvent: continueFromEvent,
     continueFromElection: continueFromElection, checkEnd: checkEnd, hintOf: hintOf,
     optionLocked: optionLocked, findCard: findCard, findEvent: findEvent, deltaList: deltaList
