@@ -77,6 +77,12 @@
 
   /* ---------- helpers ---------- */
   function r(v) { return Math.round(v); }
+  function C() { return N.country(S && S.country); }
+  function fmtN(n) {
+    if (n >= 1e9) return (n / 1e9).toFixed(n >= 1e11 ? 0 : 1) + ' مليار';
+    if (n >= 1e6) return (n / 1e6).toFixed(1) + ' مليون';
+    return String(Math.round(n));
+  }
   function statColor(k) { return { p: 'var(--p)', e: 'var(--e)', a: 'var(--a)', s: 'var(--s)' }[k]; }
   function statName(k) { return N.NAMES[k]; }
 
@@ -97,14 +103,14 @@
     return '<div class="hud">' + ['p', 'e', 'a', 's'].map(statRow).join('') +
       '<div class="treasury' + (S.m < 0 ? ' neg' : '') + '">' +
         '<span class="lbl">' + ic('treasury') + ' الخزينة</span>' +
-        '<span class="amt" data-num="m">' + mv + '<small>مليار ج.ن</small></span>' +
+        '<span class="amt" data-num="m">' + mv + '<small>مليار ' + C().cur + '</small></span>' +
       '</div></div>';
   }
 
   function topbar(showSound) {
     return '<div class="topbar">' +
       '<div class="brand"><span class="crest">' + ic('crest') + '</span>' +
-        '<div class="brand-txt"><b>جمهورية النيل</b><i>مكتب الرئيس</i></div></div>' +
+        '<div class="brand-txt"><b>' + C().ar + '</b><i>مكتب الرئيس</i></div></div>' +
       '<div style="display:flex;align-items:center;gap:8px">' +
         '<div class="meta-pill">' + ic('clock', 'width:12px;height:12px;stroke:var(--faint);fill:none;stroke-width:1.4') +
           '<span>اليوم</span><b>' + S.day + '</b>' +
@@ -145,28 +151,30 @@
   function actions(html) { return '<div class="actions">' + html + '</div>'; }
 
   /* ---------- screens ---------- */
-  function home() {
-    var saved = loadSave();
-    var facts = [
-      ['ballot', '٣ فترات، كل فترة ١٥ يوم، وفي آخرها انتخابات.'],
-      ['people', 'رضا الشارع هو اللي بيحدد الانتخابات. لو مش راضي، هتخسر.'],
-      ['alert', 'لو أي مؤشر وصل صفر، حكمك يخلص على طول.'],
-      ['check', 'اللعبة بتتحفظ لوحدها، وتقدر تكمّل من أي يوم.']
-    ].map(function (f) {
-      return '<div class="f">' + ic(f[0]) + '<span>' + f[1] + '</span></div>';
-    }).join('');
-    return '<div class="screen home">' +
-      '<div class="seal">' + ic('crest') + '</div>' +
-      '<div class="kick">لعبة قرارات</div>' +
-      '<h1>جمهورية النيل</h1>' +
-      '<p class="sub">انت الرئيس. كل يوم بيجيلك قرار، وكل قرار بيغيّر حاجة في البلد.</p>' +
-      '<div class="facts">' + facts + '</div>' +
-      actions(
-        (saved ? '<button class="btn btn-primary" data-act="resume">كمّل من يوم ' + saved.day + ic('arrow') + '</button>' +
-          '<button class="btn btn-quiet" data-act="new">حكم جديد من الأول</button>'
-        : '<button class="btn btn-primary" data-act="new">ابدأ الحكم' + ic('arrow') + '</button>')
-      ) +
-      '<p class="fine">بلد خيالي بالكامل. أي تشابه مع أي دولة أو شخص حقيقي صدفة.</p>' +
+  function countryCard(c, big) {
+    return '<button class="ccard" data-act="start" data-code="' + c.code + '">' +
+      '<span class="mono">' + c.mono + '</span>' +
+      '<span class="cinfo"><b>' + c.ar + '</b>' +
+        '<span class="cmeta">' + fmtN(c.pop) + ' نسمة · ' + fmtN(c.gdp) + ' دولار</span>' +
+        '<span class="cissues">' + c.issues.slice(0, 2).join(' · ') + '</span></span>' +
+      ic('chevron') + '</button>';
+  }
+
+  function select() {
+    var list = window.COUNTRIES || [];
+    var shortList = list.filter(function (c) { return c.short; });
+    var rest = list.filter(function (c) { return !c.short; });
+    return '<div class="screen sel">' +
+      '<div class="topbar" style="padding-bottom:4px"><div class="brand"><span class="crest">' + ic('crest') + '</span>' +
+        '<div class="brand-txt"><b>حكم البلدان</b><i>لعبة قرارات</i></div></div>' +
+        '<button class="icon-btn" data-act="rules" aria-label="قواعد">' + ic('book') + '</button></div>' +
+      '<div class="selhead"><h1>اختار البلد</h1>' +
+        '<p>هتحكم بلد حقيقية بأرقامها الحقيقية: سكان، اقتصاد، تضخم، جيش، ومشاكلها اللي على الأرض.</p></div>' +
+      (loadSave() ? '<button class="btn btn-secondary" data-act="resume" style="margin:0 var(--gut) 12px">كمّل حكمك في ' + N.country(loadSave().country).ar + ' — يوم ' + loadSave().day + ic('arrow') + '</button>' : '') +
+      '<div class="cgrid">' + shortList.map(function (c) { return countryCard(c); }).join('') + '</div>' +
+      '<div class="selmore" id="moreWrap">' + rest.map(function (c) { return countryCard(c); }).join('') + '</div>' +
+      '<button class="btn btn-quiet" data-act="more" style="margin:0 var(--gut)">كل الدول (' + list.length + ')' + ic('chevron') + '</button>' +
+      '<p class="fine">الأرقام من بيانات البنك الدولي (آخر سنة متاحة). اللعبة تقديرية، والقرارات مش منسوبة لأي شخص حقيقي.</p>' +
       '</div>';
   }
 
@@ -269,7 +277,7 @@
         var numEl = app.querySelector('[data-num="' + key + '"]');
         var barEl = app.querySelector('.bar>span[data-k="' + key + '"]');
         if (numEl) {
-          if (key === 'm') numEl.innerHTML = Math.round(val) + '<small>مليار ج.ن</small>';
+          if (key === 'm') numEl.innerHTML = Math.round(val) + '<small>مليار ' + C().cur + '</small>';
           else numEl.innerHTML = Math.round(val) + '<small>%</small>';
         }
         if (barEl && key !== 'm') barEl.style.width = Math.max(0, Math.min(100, val)) + '%';
@@ -281,14 +289,14 @@
   }
 
   function render() {
-    if (!S) { app.innerHTML = home(); prevStats = null; return; }
+    if (!S) { app.innerHTML = select(); prevStats = null; return; }
     switch (S.phase) {
       case 'decision': app.innerHTML = decision(); break;
       case 'outcome': app.innerHTML = outcome(); break;
       case 'event': app.innerHTML = event(); break;
       case 'election': app.innerHTML = election(); break;
       case 'over': app.innerHTML = over(); break;
-      default: app.innerHTML = home();
+      default: app.innerHTML = select();
     }
     if (S.phase === 'election') {
       var fill = document.getElementById('fill');
@@ -326,9 +334,12 @@
       ['check', '٣ فترات كاملة = حكم تاريخي. أي مؤشر يوصل صفر = نهاية الحكم، وممكن تخسر الانتخابات كمان.'],
       ['book', 'مرة واحدة في الحكم، لو أي مؤشر وصل صفر، البلد بتديك فرصة رجوع أخيرة.']
     ].map(function (x) { return '<div class="rl">' + ic(x[0]) + '<span>' + x[1] + '</span></div>'; }).join('');
-    openSheet('<h3>إزاي بتتلعب</h3>' + rows +
+    openSheet('<h3>إزاي بتتلعب</h3>' +
+      '<div class="rl">' + ic('flag') + '<span>انت بتحكم <b>' + C().ar + '</b> · ' + fmtN(C().pop) + ' نسمة · الناتج ' + fmtN(C().gdp) + ' دولار · التضخم ' + C().infl + '% · البطالة ' + C().unemp + '%</span></div>' +
+      rows +
       '<p style="margin-top:14px;font-size:10.5px;color:var(--faint)">على الكمبيوتر: 1 / 2 / 3 للاختيار، وEnter أو مسافة للتكميل.</p>' +
-      '<button class="btn btn-quiet" data-act="closeSheet">اقفل</button>');
+      '<button class="btn btn-quiet" data-act="closeSheet">اقفل</button>' +
+      '<div style="height:8px"></div><button class="btn btn-quiet" data-act="changeCountry">تغيير البلد (هيبدأ حكم جديد)</button>');
   }
 
   /* ---------- actions ---------- */
@@ -349,8 +360,8 @@
     if (S.phase === 'over') clearSave();
     render();
   }
-  function startNew() {
-    S = N.newGame(); prevStats = null; clearSave(); render();
+  function startNew(code) {
+    S = N.newGame(undefined, code || 'EG'); prevStats = null; clearSave(); render();
   }
   function toggleSound() {
     soundOn = !soundOn;
@@ -364,11 +375,14 @@
     var act = btn.getAttribute('data-act');
     if (act === 'pick') pick(parseInt(btn.getAttribute('data-i'), 10));
     else if (act === 'next' || act === 'next2' || act === 'afterElection') next();
-    else if (act === 'new') startNew();
-    else if (act === 'resume') { S = loadSave() || N.newGame(); prevStats = null; render(); }
+    else if (act === 'new') { S = null; clearSave(); render(); }
+    else if (act === 'start') startNew(btn.getAttribute('data-code'));
+    else if (act === 'more') { var m = document.getElementById('moreWrap'); m.classList.toggle('open'); }
+    else if (act === 'resume') { S = loadSave(); if (!S) { render(); return; } prevStats = null; render(); }
     else if (act === 'history') historySheet();
     else if (act === 'rules') rulesSheet();
     else if (act === 'sound') toggleSound();
+    else if (act === 'changeCountry') { closeSheet(); S = null; clearSave(); render(); }
   });
 
   sheet.addEventListener('click', function (e) {
@@ -392,5 +406,5 @@
   if ('serviceWorker' in navigator && location.protocol === 'https:') {
     window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });
   }
-  app.innerHTML = home();
+  app.innerHTML = select();
 })();
