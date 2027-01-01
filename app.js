@@ -171,12 +171,12 @@
     return '<div class="elect">' +
       '<div class="kick">انتخابات الفترة ' + el.term + '</div>' +
       '<h1>' + (el.passed ? 'كسبت الفترة' : 'خسرت الانتخابات') + '</h1>' +
-      '<p class="sub">نسبة المشاركة ' + el.turnout + '% — محتاج ' + el.need + '% على الأقل</p>' +
-      '<div class="big">' + pct + '<small>%</small></div>' +
+      '<p class="sub">نسبة المشاركة <bdi dir="ltr">' + el.turnout + '%</bdi> — محتاج <bdi dir="ltr">' + el.need + '%</bdi> على الأقل</p>' +
+      '<div class="big"><bdi dir="ltr">' + pct + '</bdi><small>%</small></div>' +
       '<div class="gauge"><div class="track"><div class="fill" id="fill" style="width:0"></div></div>' +
         '<div class="mark" style="right:' + el.need + '%"></div>' +
       '</div>' +
-      '<div class="mlabel" style="text-align:right">خط الخسارة: ' + el.need + '%</div>' +
+      '<div class="mlabel" style="text-align:right">خط الخسارة: <bdi dir="ltr">' + el.need + '%</bdi></div>' +
       '<div class="tally">' +
         '<div class="row"><span>👥 رضا الشعب</span><b>' + Math.round(S.p) + '%</b></div>' +
         '<div class="row"><span>💰 الاقتصاد</span><b>' + Math.round(S.e) + '%</b></div>' +
