@@ -370,6 +370,17 @@
     }, 30);
   }
 
+  function tutorial() {
+    openSheet('<h3>قبل ما تبدأ — ٣ حاجات بس</h3>' +
+      '<div class="tut">' +
+        '<div class="tstep"><span class="tn">1</span><div><b>كل يوم قرار واحد</b><span>اقرا الكارت، واختار من ٢ أو ٣ اختيارات. مفيش مؤقت، ومفيش تعقيد.</span></div></div>' +
+        '<div class="tstep"><span class="tn">2</span><div><b>٥ أرقام بتتحرك</b><span>رضا الشارع، الاقتصاد، الجيش، الأمن، والخزينة. الشرائط الصغيرة تحت كل اختيار بتقول إيه اللي هيزيد وإيه اللي هيقل.</span></div></div>' +
+        '<div class="tstep"><span class="tn">3</span><div><b>كل ١٥ يوم انتخابات</b><span>محتاج رضا الشارع يكفي. ٣ فترات كاملة = حكم تاريخي، وأي رقم يوصل صفر = نهاية الحكم.</span></div></div>' +
+      '</div>' +
+      '<button class="btn btn-primary" data-act="closeSheet" style="margin-top:14px">فهمت، ابدأ</button>' +
+      '<div style="height:8px"></div><button class="btn btn-quiet" data-act="rules">التفاصيل الكاملة</button>');
+  }
+
   function rulesSheet() {
     var rows = [
       ['clock', 'كل يوم بيجيلك قرار واحد. مفيش يوم بيعدي من غير ما تختار.'],
@@ -408,6 +419,9 @@
   }
   function startNew(code) {
     S = N.newGame(undefined, code || 'EG'); prevStats = null; clearSave(); render();
+    var seen = false;
+    try { seen = localStorage.getItem('nile.tut.v1') === '1'; } catch (e) {}
+    if (!seen) { setTimeout(tutorial, 260); try { localStorage.setItem('nile.tut.v1', '1'); } catch (e) {} }
   }
   function toggleSound() {
     soundOn = !soundOn;
