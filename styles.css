@@ -179,7 +179,7 @@ p{margin:0;line-height:1.95}
 /* ---------- desktop / mouse ---------- */
 @media (min-width:760px){
   body{font-size:15.5px}
-  #app{max-width:660px;padding-bottom:48px;border-inline:1px solid rgba(255,255,255,.055);
+  #app{max-width:720px;padding-bottom:48px;border-inline:1px solid rgba(255,255,255,.055);
     box-shadow:0 0 90px -30px rgba(201,164,76,.18)}
   .home{padding-top:calc(64px + var(--safe-t))}
   .home h1{font-size:42px}
