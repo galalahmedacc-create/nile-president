@@ -73,7 +73,7 @@
     if (!h.length) return '';
     return '<span class="h">' + h.map(function (x) {
       var cls = x.dir === 'up' ? 'up' : 'dn';
-      if (x.cash) cls += ' cash';
+      if (x.cash && x.dir === 'up') cls += ' cash';
       return '<span class="hint ' + cls + '">' + (x.cash ? '💰' : ICON[x.k]) + ' ' + x.name + ' ' + ARROW[x.dir] + (x.strong ? ARROW[x.dir] : '') + '</span>';
     }).join('') + '</span>';
   }
@@ -84,7 +84,7 @@
       var cls = d.v > 0 ? 'up' : 'dn';
       var sign = d.v > 0 ? '+' : '−';
       var val = d.k === 'm' ? (Math.abs(d.v) + ' مليار') : Math.abs(d.v);
-      return '<span class="dchip ' + cls + '">' + ICON[d.k] + ' ' + d.name + ' ' + sign + val + '</span>';
+      return '<span class="dchip ' + cls + '">' + ICON[d.k] + ' ' + d.name + ' <bdi dir="ltr">' + sign + val + '</bdi></span>';
     }).join('') + '</div>';
   }
 
@@ -171,17 +171,17 @@
     return '<div class="elect">' +
       '<div class="kick">انتخابات الفترة ' + el.term + '</div>' +
       '<h1>' + (el.passed ? 'كسبت الفترة' : 'خسرت الانتخابات') + '</h1>' +
-      '<p class="sub">نسبة المشاركة ' + el.turnout + '٪ — محتاج ' + el.need + '٪ على الأقل</p>' +
-      '<div class="big">' + pct + '<small>٪</small></div>' +
+      '<p class="sub">نسبة المشاركة ' + el.turnout + '% — محتاج ' + el.need + '% على الأقل</p>' +
+      '<div class="big">' + pct + '<small>%</small></div>' +
       '<div class="gauge"><div class="track"><div class="fill" id="fill" style="width:0"></div></div>' +
-        '<div class="mark" style="right:' + (100 - el.need) + '%"></div>' +
+        '<div class="mark" style="right:' + el.need + '%"></div>' +
       '</div>' +
-      '<div class="mlabel" style="text-align:right">خط الخسارة: ' + el.need + '٪</div>' +
+      '<div class="mlabel" style="text-align:right">خط الخسارة: ' + el.need + '%</div>' +
       '<div class="tally">' +
-        '<div class="row"><span>👥 رضا الشعب</span><b>' + Math.round(S.p) + '٪</b></div>' +
-        '<div class="row"><span>💰 الاقتصاد</span><b>' + Math.round(S.e) + '٪</b></div>' +
-        '<div class="row"><span>🎖️ الجيش</span><b>' + Math.round(S.a) + '٪</b></div>' +
-        '<div class="row"><span>🛡️ الأمن</span><b>' + Math.round(S.s) + '٪</b></div>' +
+        '<div class="row"><span>👥 رضا الشعب</span><b>' + Math.round(S.p) + '%</b></div>' +
+        '<div class="row"><span>💰 الاقتصاد</span><b>' + Math.round(S.e) + '%</b></div>' +
+        '<div class="row"><span>🎖️ الجيش</span><b>' + Math.round(S.a) + '%</b></div>' +
+        '<div class="row"><span>🛡️ الأمن</span><b>' + Math.round(S.s) + '%</b></div>' +
       '</div>' +
       '<p class="sub" style="margin-bottom:18px">' + (el.passed ? 'الشعب مديك فترة كمان.' : 'الشارع قال كلمته.') + '</p>' +
       '<button class="btn ' + (el.passed ? 'btn-primary' : 'btn-dark') + '" data-act="afterElection">' + (el.passed ? 'ابدأ الفترة الجديدة ←' : 'شوف النهاية ←') + '</button>' +
@@ -195,10 +195,10 @@
     var cells = [
       ['أيام في الحكم', S.day],
       ['فترات كاملة', Math.max(0, S.term - (win ? 0 : 1))],
-      ['رضا الشعب', Math.round(S.p) + '٪'],
-      ['الاقتصاد', Math.round(S.e) + '٪'],
-      ['الجيش', Math.round(S.a) + '٪'],
-      ['الأمن', Math.round(S.s) + '٪']
+      ['رضا الشعب', Math.round(S.p) + '%'],
+      ['الاقتصاد', Math.round(S.e) + '%'],
+      ['الجيش', Math.round(S.a) + '%'],
+      ['الأمن', Math.round(S.s) + '%']
     ].map(function (c) {
       return '<div class="cell"><i>' + c[0] + '</i><b>' + c[1] + '</b></div>';
     }).join('');
