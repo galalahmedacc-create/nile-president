@@ -109,12 +109,13 @@
 
   function topbar(showSound) {
     return '<div class="topbar">' +
-      '<div class="brand"><span class="crest">' + ic('crest') + '</span>' +
+      '<div class="brand"><img class="topflag" src="flags/' + C().code.toLowerCase() + '.png" alt="">' +
         '<div class="brand-txt"><b>' + C().ar + '</b><i>مكتب الرئيس</i></div></div>' +
       '<div style="display:flex;align-items:center;gap:8px">' +
         '<div class="meta-pill">' + ic('clock', 'width:12px;height:12px;stroke:var(--faint);fill:none;stroke-width:1.4') +
           '<span>اليوم</span><b>' + S.day + '</b>' +
           '<span style="color:var(--line3)">·</span><span>الفترة</span><b>' + S.term + '</b><span>من ' + N.TERMS + '</span></div>' +
+        '<button class="icon-btn" data-act="charts" aria-label="الأداء">' + ic('trend') + '</button>' +
         (showSound ? '<button class="icon-btn' + (soundOn ? ' on' : '') + '" data-act="sound" aria-label="الصوت">' + ic(soundOn ? 'volume' : 'mute') + '</button>' : '') +
       '</div></div>';
   }
@@ -153,7 +154,9 @@
   /* ---------- screens ---------- */
   function countryCard(c, big) {
     return '<button class="ccard" data-act="start" data-code="' + c.code + '">' +
-      '<span class="mono">' + c.mono + '</span>' +
+      '<span class="flagwrap"><img class="flag" src="flags/' + c.code.toLowerCase() + '.png" alt="" loading="lazy">' +
+        '<svg class="cmap" viewBox="0 0 100 ' + ((window.MAPS[c.code] || {}).h || 60) + '" preserveAspectRatio="xMidYMid meet"><path d="' +
+        ((window.MAPS[c.code] || {}).d || '') + '"/></svg></span>' +
       '<span class="cinfo"><b>' + c.ar + '</b>' +
         '<span class="cmeta">' + fmtN(c.pop) + ' نسمة · ' + fmtN(c.gdp) + ' دولار</span>' +
         '<span class="cissues">' + c.issues.slice(0, 2).join(' · ') + '</span></span>' +
@@ -324,6 +327,49 @@
       '<div style="height:14px"></div><button class="btn btn-quiet" data-act="closeSheet">اقفل</button>');
   }
 
+  function spark(key, color, label, unit) {
+    var data = (S.series || []).map(function (x) { return x[key]; });
+    if (data.length < 2) data = [data[0] || 0, data[0] || 0];
+    var w = 300, h = 78, pad = 4;
+    var min = Math.min.apply(null, data), max = Math.max.apply(null, data);
+    if (max - min < 4) { var mid = (max + min) / 2; min = mid - 2; max = mid + 2; }
+    var pts = data.map(function (v, i) {
+      var x = pad + (i / (data.length - 1)) * (w - pad * 2);
+      var y = h - pad - ((v - min) / (max - min)) * (h - pad * 2);
+      return [x, y];
+    });
+    var line = pts.map(function (p, i) { return (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1); }).join(' ');
+    var area = line + ' L' + pts[pts.length - 1][0].toFixed(1) + ' ' + h + ' L' + pts[0][0].toFixed(1) + ' ' + h + ' Z';
+    var last = data[data.length - 1];
+    return '<div class="chart">' +
+      '<div class="chead"><span class="cl" style="color:' + color + '">' + ic(key === 'm' ? 'treasury' : key) + label + '</span>' +
+        '<span class="cv" dir="ltr">' + last + '<small>' + unit + '</small></span></div>' +
+      '<svg viewBox="0 0 ' + w + ' ' + h + '" preserveAspectRatio="none" class="csvg">' +
+        '<path d="' + area + '" fill="' + color + '" opacity=".08"/>' +
+        '<path class="cl' + key + '" d="' + line + '" fill="none" stroke="' + color + '" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>' +
+      '</svg>' +
+      '<div class="caxis"><span>يوم 1</span><span>يوم ' + S.day + '</span></div>' +
+      '</div>';
+  }
+
+  function chartSheet() {
+    if (!S || !S.series) { toast('لسه مفيش بيانات كفاية'); return; }
+    var body = spark('p', '#58A57E', 'رضا الشارع', '%') +
+      spark('e', '#6E93C9', 'الاقتصاد', '%') +
+      spark('m', '#C6A15B', 'الخزينة', ' مليار');
+    openSheet('<h3>الأداء خلال الفترة</h3>' + body +
+      '<p style="margin-top:10px;font-size:10.5px;color:var(--faint)">الخط بيبدأ من يوم 1 لحد النهاردة. الأرقام بتتحسب بعد كل يوم.</p>' +
+      '<button class="btn btn-quiet" data-act="closeSheet">اقفل</button>');
+    setTimeout(function () {
+      Array.prototype.forEach.call(sheetBody.querySelectorAll('path[class^="cl"]'), function (p) {
+        var len = p.getTotalLength();
+        p.style.strokeDasharray = len; p.style.strokeDashoffset = len;
+        p.style.transition = 'stroke-dashoffset 1s cubic-bezier(.22,.61,.36,1)';
+        requestAnimationFrame(function () { p.style.strokeDashoffset = 0; });
+      });
+    }, 30);
+  }
+
   function rulesSheet() {
     var rows = [
       ['clock', 'كل يوم بيجيلك قرار واحد. مفيش يوم بيعدي من غير ما تختار.'],
@@ -382,6 +428,7 @@
     else if (act === 'history') historySheet();
     else if (act === 'rules') rulesSheet();
     else if (act === 'sound') toggleSound();
+    else if (act === 'charts') chartSheet();
     else if (act === 'changeCountry') { closeSheet(); S = null; clearSave(); render(); }
   });
 
