@@ -1,4 +1,4 @@
-/* جمهورية النيل — الواجهة */
+/* حكم البلدان — الواجهة */
 (function () {
   'use strict';
   var N = window.NILE;
@@ -14,38 +14,67 @@
   try { soundOn = localStorage.getItem(SOUND_KEY) === '1'; } catch (e) {}
 
   /* ---------- icons ---------- */
-  var I = {
-    people: '<circle cx="7" cy="6.2" r="2.3"/><path d="M2.6 14.4c0-2.5 2-4.3 4.4-4.3s4.4 1.8 4.4 4.3"/><path d="M12.2 4.4a2 2 0 010 3.8M13.4 14.4c0-1.6-.5-2.8-1.4-3.6"/>',
-    economy: '<path d="M3 14.5V10M7 14.5V6.5M11 14.5V9M15 14.5V3.5"/>',
-    army: '<path d="M9 2.6l2 4.1 4.5.6-3.3 3.2.8 4.5L9 13l-4 2 .8-4.5-3.3-3.2L7 6.7z"/>',
-    security: '<path d="M9 2.6l5.4 2v4.2c0 3.4-2.2 6-5.4 7.4-3.2-1.4-5.4-4-5.4-7.4V4.6z"/><path d="M6.8 9l1.6 1.7 3-3.2"/>',
-    treasury: '<path d="M2.6 6.6h12.8L9 3 2.6 6.6zM4.4 6.6v7M7.4 6.6v7M10.6 6.6v7M13.6 6.6v7M2.6 13.6h12.8"/>',
-    chevron: '<path d="M10.5 4.5L5.5 9l5 4.5"/>',
-    arrow: '<path d="M14 9H4M7.5 5.5L4 9l3.5 3.5"/>',
-    crest: '<path d="M9 2.2L2.4 15.2h13.2z"/><circle cx="9" cy="1.4" r="1.1"/>',
-    volume: '<path d="M3.6 7.4h2.6L9.4 4.4v9.2L6.2 10.6H3.6z"/><path d="M12.2 6.6a3.6 3.6 0 010 4.8"/>',
-    mute: '<path d="M3.6 7.4h2.6L9.4 4.4v9.2L6.2 10.6H3.6z"/><path d="M12 7.5l3 3M15 7.5l-3 3"/>',
-    clock: '<circle cx="9" cy="9" r="6.2"/><path d="M9 5.6V9l2.4 1.4"/>',
-    ballot: '<path d="M3 7.5h12M9 2.5l6 3H3zM4.5 7.5V13M13.5 7.5V13M2.5 13.5h13"/>',
-    alert: '<path d="M9 3l6.4 11.4H2.6z"/><path d="M9 7.6v3M9 12.6v.6"/>',
-    book: '<path d="M3 4.2c2-1 4-1 6 0v10c-2-1-4-1-6 0zM15 4.2c-2-1-4-1-6 0v10c2-1 4-1 6 0z"/>',
-    flag: '<path d="M4 15.5V3.2M4 3.6c3-1.4 6 1.4 9 0v5.2c-3 1.4-6-1.4-9 0"/>',
-    check: '<path d="M4 9.2l3.4 3.4L14 5.6"/>',
-    trend: '<path d="M3 12.5l4-4 3 3 5-5"/><path d="M11.5 6.5H15V10"/>'
+  var ICONS = {
+    "people": "<circle cx=\"8.6\" cy=\"7.6\" r=\"3.3\"/><path d=\"M2.6 19.8v-1.2a4.7 4.7 0 0 1 4.7-4.7h2.6a4.7 4.7 0 0 1 4.7 4.7v1.2\"/><path d=\"M16.4 5.2a3.3 3.3 0 0 1 0 6.4\"/><path d=\"M17.7 14.1a4.7 4.7 0 0 1 3.7 4.6v1.1\"/>",
+    "economy": "<path d=\"M3 20.6h18\"/><path d=\"M6.6 20.6v-7.4\"/><path d=\"M12 20.6v-11\"/><path d=\"M17.4 20.6v-16\"/>",
+    "army": "<path d=\"M19 5 8.7 15.3\"/><path d=\"M6.9 13.5 10.5 17.1\"/><path d=\"M8.7 15.3 5.6 18.4\"/><path d=\"M5 5 15.3 15.3\"/><path d=\"M17.1 13.5 13.5 17.1\"/><path d=\"M15.3 15.3 18.4 18.4\"/>",
+    "security": "<path d=\"M12 2.9 19 5.6v6.2c0 4.4-2.9 7.6-7 9.5-4.1-1.9-7-5.1-7-9.5V5.6L12 2.9Z\"/><path d=\"M8.7 11.7 11 14l4.4-4.6\"/>",
+    "treasury": "<path d=\"M3.2 10.4 12 4.3l8.8 6.1\"/><path d=\"M4.6 10.4h14.8\"/><path d=\"M7.2 12.6v5.6\"/><path d=\"M12 12.6v5.6\"/><path d=\"M16.8 12.6v5.6\"/><path d=\"M4.3 20.3h15.4\"/>",
+    "reputation": "<path d=\"M12 3.2l2.72 5.86 6.28.79-4.63 4.3 1.2 6.24L12 17.35l-5.57 3.04 1.2-6.24-4.63-4.3 6.28-.79L12 3.2Z\"/>",
+    "decision": "<path d=\"M5.4 20.6V12\"/><path d=\"M5.4 12c0-3.3 2.4-5.7 5.7-5.7h5.6\"/><path d=\"M14.2 3.6 17.9 6.3 14.2 9\"/><path d=\"M5.4 12c0 3.3 2.4 5.7 5.7 5.7h5.6\"/><path d=\"M14.2 15 17.9 17.7 14.2 20.4\"/>",
+    "event": "<rect x=\"3.4\" y=\"5.4\" width=\"17.2\" height=\"15.2\" rx=\"2.2\"/><path d=\"M8 3.1v4.3\"/><path d=\"M16 3.1v4.3\"/><path d=\"M3.4 10.4h17.2\"/><circle cx=\"12\" cy=\"15.6\" r=\"1.35\" fill=\"currentColor\" stroke=\"none\"/>",
+    "elections": "<rect x=\"3.4\" y=\"12\" width=\"17.2\" height=\"8.6\" rx=\"2\"/><path d=\"M9 3.4h6v9.2H9z\"/><path d=\"M10.6 7.5 11.9 8.8l2.3-2.5\"/>",
+    "record": "<path d=\"M6.3 3.2h7.3l4.4 4.4v13.2H6.3Z\"/><path d=\"M13.4 3.2v4.5h4.4\"/><path d=\"M9.2 12.2h5.6\"/><path d=\"M9.2 15.8h5.6\"/>",
+    "settings": "<path d=\"M10.85,2.57 13.15,2.57 13.93,4.96 15.62,5.66 17.85,4.52 19.48,6.15 18.34,8.38 19.04,10.07 21.43,10.85 21.43,13.15 19.04,13.93 18.34,15.62 19.48,17.85 17.85,19.48 15.62,18.34 13.93,19.04 13.15,21.43 10.85,21.43 10.07,19.04 8.38,18.34 6.15,19.48 4.52,17.85 5.66,15.62 4.96,13.93 2.57,13.15 2.57,10.85 4.96,10.07 5.66,8.38 4.52,6.15 6.15,4.52 8.38,5.66 10.07,4.96ZM14.85,12a2.85,2.85 0 1 0 -5.7,0a2.85,2.85 0 1 0 5.7,0Z\"/>",
+    "chevron": "<path d=\"M9.5 5.5 4.5 12l5 6.5\"/>",
+    "arrow": "<path d=\"M19 12H5\"/><path d=\"M11 6l-6 6 6 6\"/>",
+    "clock": "<circle cx=\"12\" cy=\"12\" r=\"8.4\"/><path d=\"M12 7.4V12l3.2 2\"/>",
+    "check": "<path d=\"M4.5 12.5 9.5 17.5 19.5 6.5\"/>",
+    "book": "<path d=\"M6.3 3.2h7.3l4.4 4.4v13.2H6.3Z\"/><path d=\"M13.4 3.2v4.5h4.4\"/><path d=\"M9.2 12.2h5.6\"/><path d=\"M9.2 15.8h5.6\"/>",
+    "ballot": "<rect x=\"3.4\" y=\"12\" width=\"17.2\" height=\"8.6\" rx=\"2\"/><path d=\"M9 3.4h6v9.2H9z\"/><path d=\"M10.6 7.5 11.9 8.8l2.3-2.5\"/>",
+    "alert": "<path d=\"M12 3.5 21 19.5H3Z\"/><path d=\"M12 9.4v4.2\"/><circle cx=\"12\" cy=\"16.4\" r=\"1\" fill=\"currentColor\" stroke=\"none\"/>",
+    "trend": "<path d=\"M3.5 16.5 9 10.5l3.6 3.2L20 6\"/><path d=\"M15.4 6H20v4.6\"/>",
+    "volume": "<path d=\"M4 9.6h3.4L12 5.6v12.8L7.4 14.4H4Z\"/><path d=\"M15.6 9.2a4 4 0 0 1 0 5.6\"/><path d=\"M18 6.6a7.4 7.4 0 0 1 0 10.8\"/>",
+    "mute": "<path d=\"M4 9.6h3.4L12 5.6v12.8L7.4 14.4H4Z\"/><path d=\"M16 10l4 4\"/><path d=\"M20 10l-4 4\"/>",
+    "flag": "<path d=\"M6 21V3.6\"/><path d=\"M6 4.4h11.4l-1.8 4 1.8 4H6\"/>",
+    "crest": "<path d=\"M3.2 10.4 12 4.3l8.8 6.1\"/><path d=\"M4.6 10.4h14.8\"/><path d=\"M7.2 12.6v5.6\"/><path d=\"M12 12.6v5.6\"/><path d=\"M16.8 12.6v5.6\"/><path d=\"M4.3 20.3h15.4\"/>",
+    "project": "<path d=\"M4 20.4V9.2l8-4.6 8 4.6v11.2\"/><path d=\"M9.4 20.4v-6.2h5.2v6.2\"/><path d=\"M4 20.4h16\"/>",
+    "advice": "<circle cx=\"12\" cy=\"8\" r=\"3.4\"/><path d=\"M5.2 20.4c0-3.7 3-6.4 6.8-6.4s6.8 2.7 6.8 6.4\"/>"
   };
-  function ic(name, style) { return '<svg viewBox="0 0 18 18"' + (style ? ' style="' + style + '"' : '') + '>' + (I[name] || '') + '</svg>'; }
+  function ic(name, style) {
+    return '<svg viewBox="0 0 24 24"' + (style ? ' style="' + style + '"' : '') + '>' + (ICONS[name] || ICONS.decision) + '</svg>';
+  }
 
   /* ---------- persistence ---------- */
-  function save() { try { localStorage.setItem(SAVE, JSON.stringify({ st: S, at: Date.now() })); } catch (e) {} }
+  function save() { try { if (S) S.savedAt = Date.now(); localStorage.setItem(SAVE, JSON.stringify({ st: S, at: Date.now() })); } catch (e) {} }
   function loadSave() {
     try {
       var raw = localStorage.getItem(SAVE); if (!raw) return null;
       var o = JSON.parse(raw);
-      if (!o || !o.st || !o.st.v || o.st.phase === 'over') return null;
-      if (!o.st.flags) o.st.flags = [];
-      return o.st;
+      if (!o || !o.st || o.st.phase === 'over') return null;
+      var st = o.st;
+      if (st.v !== 4) {
+        st.v = 4;
+        if (!st.termSeen) st.termSeen = [];
+        if (!st.later) st.later = [];
+        if (!st.adv) st.adv = {};
+        if (typeof st.m0 !== 'number') st.m0 = Math.max(12, Math.round((st.m || 100) / 1.05));
+        if (!st.series) st.series = [{ d: 1, p: Math.round(st.p), e: Math.round(st.e), m: Math.round(st.m) }];
+        st.migrated = true;
+      }
+      return st;
     } catch (e) { return null; }
   }
+  var ARCHIVE = 'nile.archive.v1';
+  function archAdd() {
+    if (!S || !S.over) return;
+    try {
+      var list = JSON.parse(localStorage.getItem(ARCHIVE) || '[]');
+      list.unshift({ c: S.country, r: S.over.reason, d: S.day, t: S.term, mode: S.mode || 'normal', at: Date.now() });
+      localStorage.setItem(ARCHIVE, JSON.stringify(list.slice(0, 40)));
+    } catch (e) {}
+  }
+  function archList() { try { return JSON.parse(localStorage.getItem(ARCHIVE) || '[]'); } catch (e) { return []; } }
   function clearSave() { try { localStorage.removeItem(SAVE); } catch (e) {} }
 
   function toast(msg) {
@@ -79,50 +108,108 @@
   function r(v) { return Math.round(v); }
   function C() { return N.country(S && S.country); }
   function fmtN(n) {
-    if (n >= 1e9) return (n / 1e9).toFixed(n >= 1e11 ? 0 : 1) + ' مليار';
-    if (n >= 1e6) return (n / 1e6).toFixed(1) + ' مليون';
+    function trim(x) { return String(Number(x)); }
+    if (n >= 1e12) return trim((n / 1e12).toFixed(2)) + ' تريليون';
+    if (n >= 1e9) return trim((n / 1e9).toFixed(n >= 1e11 ? 0 : 1)) + ' مليار';
+    if (n >= 1e6) return trim((n / 1e6).toFixed(1)) + ' مليون';
+    if (n >= 1e3) return trim((n / 1e3).toFixed(1)) + ' ألف';
     return String(Math.round(n));
   }
-  function statColor(k) { return { p: 'var(--p)', e: 'var(--e)', a: 'var(--a)', s: 'var(--s)' }[k]; }
+  function statColor(k) { return { p: 'var(--p)', e: 'var(--e)', a: 'var(--a)', s: 'var(--s)', r: 'var(--r)' }[k]; }
   function statName(k) { return N.NAMES[k]; }
+  var MONTHS = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+  function monthOf(day) { var d = Math.max(1, Math.min(45, day)); return { y: Math.floor((d - 1) / 12) + 1, m: ((d - 1) % 12) + 1 }; }
+  function stamp(day) {
+    var x = monthOf(day);
+    var years = ['الأولى', 'التانية', 'التالتة', 'الرابعة'];
+    return 'السنة ' + years[Math.min(3, x.y - 1)] + ' · ' + MONTHS[x.m - 1];
+  }
+  function months(n) {
+    n = Math.abs(Math.round(n));
+    if (n === 0) return '0 شهر';
+    if (n === 1) return 'شهر';
+    if (n === 2) return 'شهرين';
+    if (n <= 10) return n + ' شهور';
+    return n + ' شهر';
+  }
+  function hashStr(s) { var h = 0; for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0; return Math.abs(h); }
 
-  function statRow(k) {
+  function statCell(k) {
     var v = r(S[k]);
-    var danger = v < 25 ? ' danger' : '';
     var w = prevStats ? r(prevStats[k]) : v;
-    return '<div class="stat' + danger + '">' +
-      '<span style="color:' + statColor(k) + ';display:flex">' + ic(k) + '</span>' +
-      '<div><div class="nm">' + statName(k) + ' <span style="color:var(--faint);font-size:9.5px">· ' + N.statusWord(k, v) + '</span></div>' +
-        '<div class="bar"><span data-k="' + k + '" style="width:' + w + '%;background:' + statColor(k) + '"></span></div></div>' +
-      '<div class="num" data-num="' + k + '">' + w + '<small>%</small></div>' +
+    var danger = v < 25 ? ' danger' : '';
+    return '<div class="cell' + danger + '">' +
+      '<div class="ctop"><span class="cn" style="color:' + statColor(k) + '">' + ic(k) + statName(k) + '</span>' +
+      '<span class="cv" data-num="' + k + '">' + w + '<small>%</small></span></div>' +
+      '<div class="bar"><span data-k="' + k + '" style="width:' + w + '%;background:' + statColor(k) + '"></span></div>' +
+      '<div class="cst">' + N.statusWord(k, v) + '</div>' +
       '</div>';
   }
 
   function hud() {
     var mv = prevStats ? Math.round(prevStats.m) : Math.round(S.m);
-    return '<div class="hud">' + ['p', 'e', 'a', 's'].map(statRow).join('') +
-      '<div class="treasury' + (S.m < 0 ? ' neg' : '') + '">' +
-        '<span class="lbl">' + ic('treasury') + ' الخزينة</span>' +
-        '<span class="amt" data-num="m">' + mv + '<small>مليار ' + C().cur + '</small></span>' +
+    return '<div class="hud2">' +
+      ['p', 'e', 's', 'a', 'r'].map(statCell).join('') +
+      '<div class="cell treasury' + (S.m < 0 ? ' neg' : '') + '">' +
+        '<div class="ctop"><span class="cn" style="color:var(--gold2)">' + ic('treasury') + 'الخزينة</span>' +
+        '<span class="cv" data-num="m">' + mv + ' <small>مليار دولار</small></span></div>' +
+        '<div class="cst">' + (S.m < 0 ? 'في العجز — القرارات الغالية مقفولة' : 'دخل شهري ' + N.income(S) + ' مليار دولار') + '</div>' +
       '</div></div>';
+  }
+
+  function realFacts() {
+    var c = C();
+    var bits = [
+      ['سكان', fmtN(c.pop)],
+      ['الناتج', fmtN(c.gdp) + ' دولار'],
+      ['تضخم', (c.infl || 0) + '%'],
+      ['بطالة', (c.unemp || 0) + '%']
+    ];
+    if (c.cur) bits.push(['العملة', c.cur]);
+    return '<div class="realfigs">' + bits.map(function (b) {
+      return '<span><i>' + b[0] + '</i><b><bdi dir="ltr">' + b[1] + '</bdi></b></span>';
+    }).join('') + '</div>';
   }
 
   function topbar(showSound) {
     return '<div class="topbar">' +
-      '<div class="brand"><img class="topflag" src="flags/' + C().code.toLowerCase() + '.png" alt="">' +
+      '<div class="brand">' + (HAS_FLAG[C().code] ? '<img class="topflag" src="flags/' + C().code.toLowerCase() + '.png" alt="">' : '<span class="crest">' + ic('crest') + '</span>') +
         '<div class="brand-txt"><b>' + C().ar + '</b><i>مكتب الرئيس</i></div></div>' +
-      '<div style="display:flex;align-items:center;gap:8px">' +
+      '<div class="tbright">' +
         '<div class="meta-pill">' + ic('clock', 'width:12px;height:12px;stroke:var(--faint);fill:none;stroke-width:1.4') +
-          '<span>اليوم</span><b>' + S.day + '</b>' +
-          '<span style="color:var(--line3)">·</span><span>الفترة</span><b>' + S.term + '</b><span>من ' + N.TERMS + '</span></div>' +
+          '<span>' + stamp(S.day) + '</span>' +
+          '<span class="sep">·</span><span>الفترة</span><b>' + S.term + '</b><span>من ' + N.TERMS + '</span>' +
+          '<span class="sep">·</span><span class="cd">فاضل ' + months(Math.max(1, N.TERM_DAYS - (S.day % N.TERM_DAYS || N.TERM_DAYS))) + '</span></div>' +
         '<button class="icon-btn" data-act="charts" aria-label="الأداء">' + ic('trend') + '</button>' +
+        '<button class="icon-btn" data-act="menu" aria-label="القايمة">' + ic('settings') + '</button>' +
         (showSound ? '<button class="icon-btn' + (soundOn ? ' on' : '') + '" data-act="sound" aria-label="الصوت">' + ic(soundOn ? 'volume' : 'mute') + '</button>' : '') +
       '</div></div>';
+  }
+
+  function streetLine() {
+    var keys = [['p','الشعب'],['e','الاقتصاد'],['s','الأمن'],['a','الجيش'],['r','السمعة']];
+    var low = keys[0];
+    keys.forEach(function (k) { if (S[k[0]] < S[low[0]]) low = k; });
+    var v = Math.round(S[low[0]]);
+    var pool = v < 35
+      ? ['الشارع مش مطمّن على ' + low[1] + ' خالص', low[1] + ' واقف على حرف — النار تحت الرماد', 'الناس بدأت تسأل: ' + low[1] + ' رايح على فين؟']
+      : v < 50
+      ? ['الكلام في القهاوي كله عن ' + low[1], low[1] + ' مش مطمّن حد، والملفات مفتوحة', 'الشارع بيتكلم عن ' + low[1] + ' أكتر من أي حاجة']
+      : ['الشارع متابع ' + low[1] + ' بس مش قلقان', 'الأمور ماشية في ' + low[1] + '، والعين على الباقي'];
+    return pool[Math.abs(S.day * 7 + v) % pool.length];
   }
 
   function ticker() {
     if (!S.headline) return '';
     return '<div class="ticker"><span class="dot"></span><span class="txt">' + S.headline + '</span></div>';
+  }
+
+  function projBar() {
+    if (!S.proj) return '';
+    var pct = Math.round((1 - S.proj.left / S.proj.days) * 100);
+    return '<div class="proj"><div class="ptop">' + ic('project') + '<span>' + S.proj.title + '</span>' +
+      '<b>' + (S.proj.left <= 1 ? 'بيكمل الشهر ده' : 'فاضل ' + months(S.proj.left - 1)) + '</b></div>' +
+      '<div class="pbar"><span style="width:' + Math.max(4, Math.min(100, pct)) + '%"></span></div></div>';
   }
 
   function hintHtml(opt) {
@@ -142,109 +229,358 @@
     if (!list || !list.length) return '';
     return '<div class="deltas">' + list.map(function (d) {
       var up = d.v > 0;
-      var val = d.k === 'm' ? (Math.abs(d.v) + '<small>مليار</small>') : (Math.abs(d.v) + '<small>%</small>');
+      var val = d.k === 'm' ? (Math.abs(d.v) + '<small>مليار دولار</small>') : (Math.abs(d.v) + '<small>%</small>');
       return '<div class="d"><span class="n" style="color:' + (d.k === 'm' ? 'var(--gold)' : statColor(d.k)) + '">' +
         ic(d.k === 'm' ? 'treasury' : d.k) + d.name + '</span>' +
         '<span class="v ' + (up ? 'up' : 'dn') + '" dir="ltr">' + (up ? '+' : '−') + val + '</span></div>';
     }).join('') + '</div>';
   }
 
+  function advisorBox(a) {
+    if (!a) return '';
+    return '<div class="advice">' + ic('advice') + '<div><b>' + a.who + '</b><span>' + a.line + '</span></div></div>';
+  }
+
   function actions(html) { return '<div class="actions">' + html + '</div>'; }
 
-  /* ---------- screens ---------- */
-  function countryCard(c, big) {
-    return '<button class="ccard" data-act="start" data-code="' + c.code + '">' +
-      '<span class="flagwrap"><img class="flag" src="flags/' + c.code.toLowerCase() + '.png" alt="" loading="lazy">' +
-        '<svg class="cmap" viewBox="0 0 100 ' + ((window.MAPS[c.code] || {}).h || 60) + '" preserveAspectRatio="xMidYMid meet"><path d="' +
-        ((window.MAPS[c.code] || {}).d || '') + '"/></svg></span>' +
+  /* ---------- country list ---------- */
+  var HAS_FLAG = { EG:1, SA:1, AE:1, TR:1, MA:1, JO:1, QA:1, KW:1, NG:1, ID:1, KE:1, PK:1 };
+  var ART = { EG:'egypt', SA:'saudi-arabia', TR:'turkey', NG:'nigeria', PK:'pakistan', BR:'brazil', GR:'greece', KR:'south-korea' };
+  var selOpen = {}, selQuery = '';
+  var ORDER = ['EG', 'SA', 'TR', 'NG', 'PK', 'BR', 'GR', 'KR'];
+
+  function allCountries() {
+    if (window.__all) return window.__all;
+    var crafted = {};
+    (window.COUNTRIES || []).forEach(function (c) { crafted[c.code] = c; });
+    var list = (window.WB || []).map(function (w) {
+      var c = crafted[w.c];
+      var cr = N.country(w.c);
+      return {
+        code: w.c, ar: w.ar, en: w.en, pop: cr.pop || w.pop, gdp: cr.gdp || w.gdp, gdppc: w.gdppc,
+        infl: w.infl, unemp: w.unemp, milPct: w.mil, debt: w.debt,
+        region: (window.WB_REGIONS || [])[w.r] || '', income: (window.WB_INCOME || [])[w.inc] || '',
+        featured: ORDER.indexOf(w.c) !== -1, issues: c ? c.issues : [], cur: c ? c.cur : ''
+      };
+    });
+    (window.COUNTRIES || []).forEach(function (c) {
+      if (!list.some(function (x) { return x.code === c.code; })) {
+        list.push({ code: c.code, ar: c.ar, en: c.en, pop: c.pop, gdp: c.gdp, gdppc: Math.round(c.gdp / c.pop),
+          infl: c.infl, unemp: c.unemp, milPct: 0, debt: 0, region: '', income: '', featured: ORDER.indexOf(c.code) !== -1, issues: c.issues, cur: c.cur });
+      }
+    });
+    window.__all = list;
+    return list;
+  }
+
+  function countryRow(c) {
+    var art = ART[c.code];
+    var flag = art
+      ? '<img class="flag" src="art/flags/' + art + '.svg" alt="" loading="lazy">'
+      : (HAS_FLAG[c.code] ? '<img class="flag" src="flags/' + c.code.toLowerCase() + '.png" alt="" loading="lazy">' : '<span class="flagnone">' + String(c.ar).replace(/^ال/, '').slice(0, 1) + '</span>');
+    var map = art
+      ? '<img class="cmapimg" src="art/maps/' + art + '.svg" alt="" loading="lazy">'
+      : ((window.MAPS[c.code]) ? '<svg class="cmap" viewBox="0 0 100 ' + window.MAPS[c.code].h + '" preserveAspectRatio="xMidYMid meet"><path d="' + window.MAPS[c.code].d + '"/></svg>' : '');
+    return '<button class="ccard" data-act="ask" data-code="' + c.code + '">' +
+      '<span class="flagwrap">' + flag + map + '</span>' +
       '<span class="cinfo"><b>' + c.ar + '</b>' +
-        '<span class="cmeta">' + fmtN(c.pop) + ' نسمة · ' + fmtN(c.gdp) + ' دولار</span>' +
-        '<span class="cissues">' + c.issues.slice(0, 2).join(' · ') + '</span></span>' +
+        '<span class="cmeta"><bdi dir="ltr">' + fmtN(c.pop) + '</bdi> نسمة · <bdi dir="ltr">' + fmtN(c.gdp) + '</bdi> دولار</span>' +
+        '<span class="cissues">' + (c.featured && c.issues && c.issues.length ? c.issues.slice(0, 2).join(' · ') : (c.region || '') + (c.income ? ' · ' + c.income : '')) + '</span></span>' +
       ic('chevron') + '</button>';
   }
 
-  function select() {
-    var list = window.COUNTRIES || [];
-    var shortList = list.filter(function (c) { return c.short; });
-    var rest = list.filter(function (c) { return !c.short; });
-    return '<div class="screen sel">' +
-      '<div class="topbar" style="padding-bottom:4px"><div class="brand"><span class="crest">' + ic('crest') + '</span>' +
-        '<div class="brand-txt"><b>حكم البلدان</b><i>لعبة قرارات</i></div></div>' +
-        '<button class="icon-btn" data-act="rules" aria-label="قواعد">' + ic('book') + '</button></div>' +
-      '<div class="selhead"><h1>اختار البلد</h1>' +
-        '<p>هتحكم بلد حقيقية بأرقامها الحقيقية: سكان، اقتصاد، تضخم، جيش، ومشاكلها اللي على الأرض.</p></div>' +
-      (loadSave() ? '<button class="btn btn-secondary" data-act="resume" style="margin:0 var(--gut) 12px">كمّل حكمك في ' + N.country(loadSave().country).ar + ' — يوم ' + loadSave().day + ic('arrow') + '</button>' : '') +
-      '<div class="cgrid">' + shortList.map(function (c) { return countryCard(c); }).join('') + '</div>' +
-      '<div class="selmore" id="moreWrap">' + rest.map(function (c) { return countryCard(c); }).join('') + '</div>' +
-      '<button class="btn btn-quiet" data-act="more" style="margin:0 var(--gut)">كل الدول (' + list.length + ')' + ic('chevron') + '</button>' +
-      '<p class="fine">الأرقام من بيانات البنك الدولي (آخر سنة متاحة). اللعبة تقديرية، والقرارات مش منسوبة لأي شخص حقيقي.</p>' +
+  function countryList() {
+    var list = allCountries();
+    var q = selQuery.trim().toLowerCase();
+    if (q) {
+      var hits = list.filter(function (c) {
+        return c.ar.toLowerCase().indexOf(q) !== -1 || (c.en || '').toLowerCase().indexOf(q) !== -1 || c.code.toLowerCase() === q;
+      });
+      var shown = hits.slice(0, 30);
+      var more = hits.length > 30 ? '<div class="morehint">في ' + (hits.length - 30) + ' بلد تانية — كمّل حروف البحث</div>' : '';
+      return '<div class="cgrid">' + (shown.length ? shown.map(countryRow).join('') : '<div class="nores">مفيش بلد بالاسم ده</div>') + '</div>' + more;
+    }
+    var featured = list.filter(function (c) { return c.featured; }).sort(function (a, b) {
+      return ORDER.indexOf(a.code) - ORDER.indexOf(b.code);
+    });
+    var regions = {};
+    list.forEach(function (c) {
+      if (c.featured) return;
+      var rg = c.region || 'دول تانية';
+      (regions[rg] = regions[rg] || []).push(c);
+    });
+    var out = '<div class="secttl">مختارة بعناية</div><div class="cgrid">' + featured.map(countryRow).join('') + '</div>';
+    Object.keys(regions).forEach(function (rg) {
+      var open = !!selOpen[rg];
+      out += '<button class="rhead" data-act="region" data-region="' + rg + '">' +
+        '<span>' + rg + '</span><span class="rcount">' + regions[rg].length + '</span>' +
+        '<svg viewBox="0 0 18 18" class="' + (open ? 'rot' : '') + '"><path d="M4.5 7l4.5 4.5L13.5 7"/></svg></button>';
+      if (open) out += '<div class="cgrid tight">' + regions[rg].map(countryRow).join('') + '</div>';
+    });
+    return out;
+  }
+
+  function resumeCard(st) {
+    var c = N.country(st.country);
+    var total = N.TERM_DAYS * N.TERMS;
+    var last = (st.history && st.history.length) ? st.history[st.history.length - 1] : null;
+    var stats = [['p', 'الشعب'], ['e', 'الاقتصاد'], ['s', 'الأمن'], ['a', 'الجيش'], ['r', 'السمعة']]
+      .map(function (x) {
+        return '<span class="rs" style="color:' + statColor(x[0]) + '"><i>' + x[1] + '</i><b>' + Math.round(st[x[0]]) + '%</b></span>';
+      }).join('');
+    var art = ART[c.code];
+    var flag = art ? '<img class="rflag" src="art/flags/' + art + '.svg" alt="">'
+      : (HAS_FLAG[c.code] ? '<img class="rflag" src="flags/' + c.code.toLowerCase() + '.png" alt="">' : '<span class="rflag ph">' + String(c.ar).replace(/^ال/, '').slice(0, 1) + '</span>');
+    return '<div class="resumecard">' +
+      '<div class="rhead2">' + flag + '<div><b>' + c.ar + '</b><span>' + stamp(st.day) + ' · الفترة ' + st.term + ' من ' + N.TERMS + '</span></div></div>' +
+      (last ? '<div class="rlast"><i>آخر قرار — ' + stamp(last.day) + '</i><span>' + last.title + ' · ' + last.choice + '</span></div>' : '') +
+      '<div class="rstats">' + stats + '<span class="rs gold"><i>الخزينة</i><b>' + Math.round(st.m) + ' مليار</b></span></div>' +
+      '<button class="btn btn-primary" data-act="resume">كمّل حكمك' + ic('arrow') + '</button>' +
+      '<button class="btn btn-quiet" data-act="newCountry">بلد جديدة</button>' +
       '</div>';
   }
 
-  function decision() {
-    var card = N.findCard(S.cur); if (!card) return '';
-    var opts = card.opts.map(function (o, i) {
-      var locked = N.optionLocked(S, o);
-      return '<button class="opt' + (locked ? ' locked' : '') + '" data-act="pick" data-i="' + i + '"' + (locked ? ' disabled' : '') + '>' +
-        '<span class="kbd">' + (i + 1) + '</span>' +
-        '<span class="t"><span>' + o.t + '</span>' + ic('chevron') + '</span>' + hintHtml(o) + '</button>';
-    }).join('');
-    return '<div class="screen">' + topbar(true) + hud() + ticker() +
-      '<div class="card">' +
-        '<div class="eyebrow"><span class="who">' + card.who + '</span><span class="tag">' + card.tag + '</span></div>' +
-        '<h2>' + card.title + '</h2><div class="body">' + card.body + '</div>' +
+  function select() {
+    var list = allCountries();
+    var saved = loadSave();
+    return '<div class="screen sel">' +
+      '<div class="topbar"><div class="brand"><span class="crest">' + ic('crest') + '</span>' +
+        '<div class="brand-txt"><b>حكم البلدان</b><i>لعبة قرارات</i></div></div>' +
+        '<button class="icon-btn" data-act="rules" aria-label="قواعد">' + ic('book') + '</button></div>' +
+      '<div class="hero">' +
+        '<div class="heroimg" style="background-image:url(art/hero-title.webp)"></div>' +
+        '<div class="herotext"><h1>اختار البلد</h1>' +
+        '<p>هتحكم بلد حقيقية بأرقامها الحقيقية: سكان، اقتصاد، تضخم، جيش، ومشاكلها اللي على الأرض.</p></div>' +
       '</div>' +
-      '<div class="opts">' + opts + '</div>' +
-      actions('<div class="dual"><button class="btn btn-quiet" data-act="history">السجل</button>' +
-        '<button class="btn btn-quiet" data-act="rules">إزاي بتتلعب</button></div>') +
+      '<div id="worldmap" class="worldmap"></div>' +
+      (saved ? resumeCard(saved) : '') +
+      '<div class="searchwrap"><input id="q" class="search" type="search" placeholder="دوّر على بلد — ' + list.length + ' بلد" autocomplete="off" value="' + selQuery.replace(/"/g, '&quot;') + '">' +
+        '</div>' +
+      '<div class="listnote">آخر بيانات البنك الدولي · السكان والناتج</div>' +
+      '<div id="clist">' + countryList() + '</div>' +
+      '<p class="fine">الأرقام من البنك الدولي وصندوق النقد ومنظمات تانية (آخر سنة متاحة). اللعبة تقديرية، والقرارات مش منسوبة لأي شخص حقيقي.<br><span class="ver">' + (N.VERSION || '') + ' · ' + list.length + ' بلد · ' + (window.DECISIONS || []).length + ' قرار</span></p>' +
       '</div>';
+  }
+
+  /* ---------- game screens ---------- */
+  function cleanWho(w) { return String(w || 'مجلس الوزراء').replace(/[\s—–-]+$/, ''); }
+
+  function optionBtn(o, i, act, hideIdx, locked) {
+    var need = N.needOf ? N.needOf(S, o) : 0;
+    var tail;
+    if (locked) tail = '<span class="needline">' + ic('treasury') + 'محتاج ' + need + ' — عندك ' + Math.round(S.m) + '</span>';
+    else if (i === hideIdx) tail = '<span class="h"><span class="hint unk">الأثر مش واضح</span></span>';
+    else tail = hintHtml(o);
+    return '<button class="opt' + (locked ? ' locked' : '') + '" data-act="' + act + '" data-i="' + i + '"' + (locked ? ' disabled' : '') + '>' +
+      '<span class="kbd">' + (i + 1) + '</span>' +
+      '<span class="t"><span>' + o.t + '</span>' + ic('chevron') + '</span>' + tail + '</button>';
+  }
+  function hideIdxFor(card) {
+    return card.opts.length > 2 ? hashStr(card.id || card.title || '') % card.opts.length : -1;
+  }
+
+  function decision() {
+    var card = N.findCard(S.cur);
+    if (!card) {
+      for (var tries = 0; tries < 6 && !card; tries++) { S.cur = N.drawCard(S); card = N.findCard(S.cur); }
+      if (!card) { S.cur = null; }
+    }
+    if (!card) {
+      return '<div class="screen game">' + topbar(false) + '<div class="gleft">' + hud() +
+        '<div class="result"><div class="rhead"><div class="rlabel">استرجاع</div><h2>القرار ده مش لاقي ملف</h2></div>' +
+        '<div class="rtext">حصلت مشكلة في تحميل القرار. اضغط تحت وكمّل من غير ما تخسر حكمك.</div></div></div>' +
+        '<div class="gright">' + actions('<button class="btn btn-primary" data-act="bail">كمّل القرار' + ic('arrow') + '</button>') + '</div></div>';
+    }
+    var hideIdx = hideIdxFor(card);
+    var locks = N.lockMask ? N.lockMask(S, card) : card.opts.map(function (o) { return N.optionLocked(S, o); });
+    var allLocked = locks.length > 0 && locks.every(function (x) { return x; });
+    if (allLocked) locks = locks.map(function () { return true; });
+    var opts = card.opts.map(function (o, i) { return optionBtn(o, i, 'pick', hideIdx, locks[i]); }).join('');
+    if (allLocked) opts = '<button class="opt bailout" data-act="bail" data-i="0"><span class="kbd">0</span>' +
+      '<span class="t"><span>اسحب القرار وكمّل</span>' + ic('chevron') + '</span>' +
+      '<span class="h"><span class="hint dn">الشعب −2%</span></span></button>';
+    return '<div class="screen game">' + topbar(true) +
+      '<div class="gleft">' + hud() + realFacts() + ticker() +
+        '<div class="card">' +
+          '<div class="eyebrow"><span class="who">' + cleanWho(card.who) + '</span><span class="tag">' + card.tag + '</span></div>' +
+          '<h2>' + card.title + '</h2><div class="body">' + card.body + '</div>' +
+        '</div>' + projBar() +
+      '</div>' +
+      '<div class="gright"><div class="opts">' + opts + '</div>' +
+        actions('<button class="btn btn-quiet" data-act="bail">انسحاب من القرار (الشعب −2%)</button>' +
+          '<div class="dual"><button class="btn btn-quiet" data-act="history">السجل</button>' +
+          '<button class="btn btn-quiet" data-act="menu">القايمة</button></div>') +
+      '</div></div>';
   }
 
   function outcome() {
     var r2 = S.lastResult || { title: '', text: '', deltas: [], why: '' };
     var over = !!S.over;
-    return '<div class="screen">' + topbar(true) + hud() + ticker() +
-      '<div class="result">' +
-        '<div class="rhead"><div class="rlabel">نتيجة القرار</div><h2>' + r2.title + '</h2></div>' +
-        '<div class="rtext">' + r2.text + '</div>' +
-        (r2.why ? '<div class="why"><b>اللي هيحصل بعد كده:</b> ' + r2.why + '</div>' : '') +
-        deltaRows(r2.deltas) +
+    return '<div class="screen game">' + topbar(true) +
+      '<div class="gleft">' + hud() + ticker() +
+        '<div class="result">' +
+          '<div class="rhead"><div class="rlabel">نتيجة القرار</div><h2>' + r2.title + '</h2></div>' +
+          '<div class="rtext">' + r2.text + '</div>' +
+          (r2.why ? '<div class="why"><b>اللي هيحصل بعد كده:</b> ' + r2.why + '</div>' : '') +
+          (r2.proj ? '<div class="why"><b>مشروع بدأ:</b> ' + r2.proj.title + ' — ' + r2.proj.days + ' شهور، والنتيجة بتظهر آخر المشروع.</div>' : '') +
+          deltaRows(r2.deltas) +
+        '</div>' + projBar() +
       '</div>' +
-      actions('<button class="btn btn-primary" data-act="next">' + (over ? 'شوف اللي حصل' : 'اليوم التالي') + ic('arrow') + '</button>') +
-      '</div>';
+      '<div class="gright">' + advisorBox(r2.advisor) +
+        actions('<button class="btn btn-primary" data-act="next">' + (over ? 'شوف اللي حصل' : 'القرار التالي') + ic('arrow') + '</button>') +
+      '</div></div>';
   }
 
   function event() {
     var ev = S.pendingEvent; if (!ev) return '';
-    var label = ev.k === 'good' ? 'خبر حلو' : (ev.k === 'bad' ? 'خبر وحش' : 'خبر');
-    return '<div class="screen">' + topbar(true) + hud() +
-      '<div class="result">' +
-        '<div class="rhead"><div class="rlabel">خبر عاجل · ' + label + '</div><h2>' + ev.h + '</h2></div>' +
-        '<div class="rtext">' + ev.t + '</div>' +
-        deltaRows(ev.deltas) +
+    if (ev.opts && ev.opts.length) {
+      var hideIdx = hashStr(ev.id || '') % ev.opts.length;
+      var opts = ev.opts.map(function (o, i) { return optionBtn(o, i, 'pickEvent', hideIdx, false); }).join('');
+      return '<div class="screen game">' + topbar(true) +
+        '<div class="gleft">' + hud() + ticker() +
+          '<div class="card crisis"><div class="eyebrow"><span class="who">حدث طارئ</span><span class="tag">لازم قرار</span></div>' +
+            '<h2>' + ev.h + '</h2>' + (ev.report ? '<div class="ereport">' + ev.report + '</div>' : '') + '<div class="body">' + ev.t + '</div></div>' +
+        '</div>' +
+        '<div class="gright"><div class="opts">' + opts + '</div>' +
+          actions('<div class="dual"><button class="btn btn-quiet" data-act="history">السجل</button><button class="btn btn-quiet" data-act="rules">إزاي بتتلعب</button></div>') +
+        '</div></div>';
+    }
+    return '<div class="screen game">' + topbar(true) +
+      '<div class="gleft">' + hud() +
+        '<div class="result"><div class="rhead"><div class="rlabel">حدث طارئ</div><h2>' + ev.h + '</h2></div>' +
+          (ev.report ? '<div class="rtext ereport">' + ev.report + '</div>' : '') +
+          '<div class="rtext">' + ev.t + '</div>' + deltaRows(ev.deltas) + '</div>' +
       '</div>' +
-      actions('<button class="btn btn-primary" data-act="next2">' + (S.over ? 'شوف اللي حصل' : 'كمّل') + ic('arrow') + '</button>') +
-      '</div>';
+      '<div class="gright">' + actions('<button class="btn btn-primary" data-act="next2">' + (S.over ? 'شوف اللي حصل' : 'كمّل') + ic('arrow') + '</button>') + '</div></div>';
+  }
+
+  function eventResult() {
+    var ev = S.pendingEvent || {};
+    var res = ev.resolved || { title: '', text: '', deltas: [] };
+    return '<div class="screen game">' + topbar(true) +
+      '<div class="gleft">' + hud() + ticker() +
+        '<div class="result"><div class="rhead"><div class="rlabel">نتيجة الحدث</div><h2>' + res.title + '</h2></div>' +
+          '<div class="rtext">' + res.text + '</div>' +
+          (res.why ? '<div class="why"><b>اللي هيحصل بعد كده:</b> ' + res.why + '</div>' : '') +
+          deltaRows(res.deltas) + '</div>' +
+      '</div>' +
+      '<div class="gright">' + advisorBox(res.advisor) +
+        actions('<button class="btn btn-primary" data-act="next2">' + (S.over ? 'شوف اللي حصل' : 'القرار التالي') + ic('arrow') + '</button>') + '</div></div>';
+  }
+
+  function mercy() {
+    var m = S.mercy || { name: 'الشعب', gain: 22 };
+    var line = m.m
+      ? 'الخزينة وصلت لحد الخطر، ووقفنا الصرف في آخر لحظة قبل ما البلد تتوقف.'
+      : m.name + ' كان خلاص بيقع، والبلد وقف معاك في آخر لحظة و' + m.name + ' رجع ' + m.gain + '% بس.';
+    return '<div class="screen game">' + topbar(false) +
+      '<div class="gleft">' + hud() +
+        '<div class="result mercycard"><div class="rhead"><div class="rlabel">لقطة رجوع — مرة واحدة بس</div><h2>الحكم كان قريب يقع</h2></div>' +
+          '<div class="rtext">' + line + '</div>' +
+          (m.m ? deltaRows([{ k: 'm', v: 10, name: 'الخزينة' }]) : deltaRows([{ k: m.key, v: m.gain, name: m.name }])) +
+        '</div>' +
+      '</div>' +
+      '<div class="gright"><div class="advice">' + ic('alert') + '<div><b>اللي جاي</b><span>الفرصة دي مش هتتكرر. أي مؤشر يرجع صفر تاني = نهاية الحكم فورًا.</span></div></div>' +
+        actions('<button class="btn btn-primary" data-act="afterMercy">كمّل الحكم' + ic('arrow') + '</button>') + '</div></div>';
   }
 
   function election() {
-    var el = S.election || { votes: 0, need: 52, passed: false, turnout: 50, term: 1 };
-    var rows = [['p', 'رضا الشارع'], ['e', 'الاقتصاد'], ['a', 'الجيش'], ['s', 'الأمن']].map(function (x) {
+    var el = S.election || { votes: 0, need: 53, passed: false, turnout: 50, term: 1 };
+    var rows = [['p', 'الشعب'], ['e', 'الاقتصاد'], ['a', 'الجيش'], ['s', 'الأمن'], ['r', 'السمعة']].map(function (x) {
       return '<div class="row"><span class="l" style="color:' + statColor(x[0]) + '">' + ic(x[0]) +
         '<span style="color:var(--text2)">' + x[1] + '</span></span><b>' + r(S[x[0]]) + '%</b></div>';
     }).join('');
+    var gap = el.votes - el.need;
     return '<div class="screen elect">' +
-      '<div class="kick">انتخابات الفترة ' + el.term + '</div>' +
+      '<div class="kick">' + (el.term === 1 ? 'محطة المقاعد — برلمانية' : el.term === 2 ? 'الانتخابات الرئاسية' : 'حكم تاريخي') + '</div>' +
       '<h1>' + (el.passed ? 'كسبت الفترة' : 'خسرت الانتخابات') + '</h1>' +
-      '<p class="sub">نسبة المشاركة <bdi dir="ltr">' + el.turnout + '%</bdi> — محتاج <bdi dir="ltr">' + el.need + '%</bdi> على الأقل</p>' +
-      '<div class="big"><bdi dir="ltr">' + el.votes + '</bdi><small>%</small></div>' +
+      '<div class="big"><bdi dir="ltr">' + el.votes + '%</bdi></div>' +
+      '<p class="sub">نصيبك من الأصوات · محتاج <bdi dir="ltr">' + el.need + '%</bdi> عشان تكمل' +
+        ' · ' + (gap >= 0 ? 'زيادة ' + gap + ' نقطة' : 'ناقص ' + Math.abs(gap) + ' نقطة') + '</p>' +
       '<div class="gauge"><div class="track"><div class="fill" id="fill" style="width:0"></div>' +
         '<div class="mark" style="right:' + el.need + '%"></div></div>' +
-        '<div class="glabels"><span>0%</span><span style="color:var(--bad)">خط الخسارة <bdi dir="ltr">' + el.need + '%</bdi></span><span>100%</span></div></div>' +
+        '<div class="glabels"><span>0%</span><span>100%</span></div></div>' +
+      '<p class="sub turn">نسبة المشاركة في الانتخابات <bdi dir="ltr">' + el.turnout + '%</bdi> — دي نسبة اللي نزلوا، مش شرط الفوز.</p>' +
       '<div class="tally">' + rows + '</div>' +
       actions('<button class="btn ' + (el.passed ? 'btn-primary' : 'btn-secondary') + '" data-act="afterElection">' +
         (el.passed ? 'ابدأ الفترة الجديدة' : 'شوف النهاية') + ic('arrow') + '</button>') +
       '</div>';
+  }
+
+  function drawCard() {
+    if (!S) return;
+    var W = 1080, H = 1350;
+    var cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+    var g = cv.getContext('2d');
+    g.fillStyle = '#0A0C10'; g.fillRect(0, 0, W, H);
+    var grad = g.createLinearGradient(0, 0, 0, H);
+    grad.addColorStop(0, 'rgba(198,161,91,.16)'); grad.addColorStop(.45, 'rgba(10,12,16,0)');
+    g.fillStyle = grad; g.fillRect(0, 0, W, H);
+    g.strokeStyle = 'rgba(198,161,91,.35)'; g.lineWidth = 3; g.strokeRect(34, 34, W - 68, H - 68);
+    var c = C(), end = (window.ENDINGS || {})[S.over && S.over.reason] || {};
+    g.direction = 'rtl'; g.textAlign = 'right'; g.fillStyle = '#F2EFE8';
+    g.font = '600 64px system-ui, sans-serif'; g.fillText(c.ar, W - 84, 170);
+    g.font = '500 34px system-ui, sans-serif'; g.fillStyle = '#C6A15B';
+    g.fillText(end.badge || 'حكم البلدان', W - 84, 226);
+    g.font = '700 74px system-ui, sans-serif'; g.fillStyle = '#FBF8F1';
+    var title = end.title || 'نهاية الحكم';
+    g.fillText(title.slice(0, 22), W - 84, 340);
+    g.font = '400 36px system-ui, sans-serif'; g.fillStyle = '#B7BEC9';
+    var story = (end.story || '').slice(0, 90);
+    g.fillText(story.slice(0, 44), W - 84, 400);
+    g.fillText(story.slice(44, 88), W - 84, 448);
+    var stats = [['الشعب', S.p], ['الاقتصاد', S.e], ['الأمن', S.s], ['الجيش', S.a], ['السمعة', S.r]];
+    var y = 560;
+    g.font = '600 32px system-ui, sans-serif';
+    stats.forEach(function (st) {
+      g.fillStyle = '#B7BEC9'; g.fillText(st[0], W - 84, y);
+      g.fillStyle = 'rgba(255,255,255,.08)'; g.fillRect(300, y - 26, 660, 14);
+      g.fillStyle = '#C6A15B'; g.fillRect(960 - 660 * (st[1] / 100), y - 26, 660 * (st[1] / 100), 14);
+      g.fillStyle = '#F2EFE8'; g.fillText(Math.round(st[1]) + '%', 250, y);
+      y += 78;
+    });
+    g.fillStyle = '#79828F'; g.font = '400 28px system-ui, sans-serif';
+    var hist = (S.history || []).slice(-3).map(function (h) { return '• ' + h.title; });
+    var hy = y + 40;
+    hist.forEach(function (t) { g.fillText(t.slice(0, 40), W - 84, hy); hy += 46; });
+    g.fillStyle = '#C6A15B'; g.font = '600 30px system-ui, sans-serif';
+    g.fillText('حكم البلدان — ' + c.ar + ' · ' + (S.day || 45) + ' قرار', W - 84, H - 110);
+    g.fillStyle = '#59616C'; g.font = '400 24px system-ui, sans-serif';
+    g.fillText('galalahmedacc-create.github.io/nile-president-2', W - 84, H - 66);
+    cv.toBlob(function (blob) {
+      if (!blob) return;
+      var url = URL.createObjectURL(blob);
+      if (navigator.canShare && navigator.canShare({ files: [new File([blob], 'rule.png', { type: 'image/png' })] })) {
+        navigator.share({ files: [new File([blob], 'حكم-' + c.ar + '.png', { type: 'image/png' })], title: 'حكم ' + c.ar }).catch(function () {});
+        return;
+      }
+      var a = document.createElement('a'); a.href = url; a.download = 'حكم-' + c.code + '.png';
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
+    }, 'image/png');
+    toast('جهزت الصورة');
+  }
+
+  function endReason(o) {
+    var names = { people: 'الشعب', economy: 'الاقتصاد', security: 'الأمن', army: 'الجيش', reputation: 'السمعة', money: 'الخزينة' };
+    if (o.reason === 'win') return 'كملت ' + N.TERMS + ' فترات — آخر محطة ' + o.votes + '% من ' + o.need + '%';
+    if (o.reason === 'money') return 'الخزينة وصلت ' + Math.round(S.m) + ' مليار';
+    if (o.reason === 'election') {
+      var gap = (o.need || 0) - (o.votes || 0);
+      return 'الأصوات ' + o.votes + '% والمطلوب ' + o.need + '% — ناقص ' + gap + ' نقطة';
+    }
+    var nm = names[o.reason] || o.reason;
+    var v = Math.round(S[({ people: 'p', economy: 'e', security: 's', army: 'a', reputation: 'r' })[o.reason]] || 0);
+    return nm + ' وصل ' + v + '% — الحد الأدنى للاستمرار أكبر من كده';
+  }
+  function cmpRows() {
+    var c = C(), s0 = N.startStats(c);
+    var rows = [['p', 'الشعب'], ['e', 'الاقتصاد'], ['s', 'الأمن'], ['a', 'الجيش'], ['r', 'السمعة']];
+    return rows.map(function (x) {
+      var from = Math.round(s0[x[0]]), to = Math.round(S[x[0]]), d = to - from;
+      var col = d > 0 ? 'var(--ok)' : d < 0 ? 'var(--bad)' : 'var(--muted)';
+      return '<div class="cell"><i>' + x[1] + ' ' + from + '% ← ' + to + '%</i><b style="color:' + col + '">' + (d > 0 ? '+' : d < 0 ? '−' : '') + Math.abs(d) + '</b></div>';
+    }).join('') + '<div class="cell"><i>الخزينة ' + Math.round(S.m0 || 0) + ' ← ' + Math.round(S.m) + ' مليار</i><b style="color:' + (S.m >= (S.m0 || 0) ? 'var(--ok)' : 'var(--bad)') + '">' + (S.m >= (S.m0 || 0) ? '+' : '−') + Math.abs(Math.round(S.m - (S.m0 || 0))) + '</b></div>';
   }
 
   function over() {
@@ -252,17 +588,21 @@
     var end = (window.ENDINGS || {})[o.reason] || (window.ENDINGS || {}).election;
     var win = o.reason === 'win';
     var cells = [
-      ['أيام في الحكم', S.day], ['فترات كاملة', Math.max(0, S.term - (win ? 0 : 1))],
-      ['رضا الشارع', r(S.p) + '%'], ['الاقتصاد', r(S.e) + '%'],
-      ['الجيش', r(S.a) + '%'], ['الأمن', r(S.s) + '%']
+      ['قرارات في الحكم', S.day], ['فترات كاملة', Math.max(0, S.term - (win ? 0 : 1))],
+      ['الشعب', r(S.p) + '%'], ['الاقتصاد', r(S.e) + '%'],
+      ['الجيش', r(S.a) + '%'], ['الأمن', r(S.s) + '%'],
+      ['السمعة', r(S.r) + '%'], ['الخزينة', r(S.m) + ' مليار دولار']
     ].map(function (c) { return '<div class="cell"><i>' + c[0] + '</i><b>' + c[1] + '</b></div>'; }).join('');
     return '<div class="screen end">' +
       '<div class="badge ' + (win ? 'win' : 'lose') + '">' + end.badge + '</div>' +
       '<h1>' + end.title + '</h1>' +
+      '<p class="verdict">' + endReason(o) + '</p>' +
       '<p class="story">' + end.story + '</p>' +
-      '<div class="stats">' + cells + '</div>' +
+      '<div class="stats">' + cmpRows() + '</div>' +
       actions('<button class="btn btn-primary" data-act="new">حكم جديد' + ic('arrow') + '</button>' +
-        '<button class="btn btn-quiet" data-act="history">السجل الكامل</button>') +
+        '<button class="btn btn-secondary" data-act="share">شارك حكمك' + ic('arrow') + '</button>' +
+        '<div class="dual"><button class="btn btn-quiet" data-act="history">السجل</button>' +
+        '<button class="btn btn-quiet" data-act="archive">أحكامك السابقة</button></div>') +
       '</div>';
   }
 
@@ -270,17 +610,16 @@
   function animateStats() {
     if (!prevStats) return;
     var from = prevStats, dur = 620, t0 = performance.now();
-    var fields = [['p'], ['e'], ['a'], ['s'], ['m']];
     function step(now) {
       var k = Math.min(1, (now - t0) / dur);
       var e = 1 - Math.pow(1 - k, 3);
-      fields.forEach(function (f) {
-        var key = f[0], to = S[key], fromV = from[key];
+      ['p', 'e', 'a', 's', 'r', 'm'].forEach(function (key) {
+        var to = S[key], fromV = from[key];
         var val = fromV + (to - fromV) * e;
         var numEl = app.querySelector('[data-num="' + key + '"]');
         var barEl = app.querySelector('.bar>span[data-k="' + key + '"]');
         if (numEl) {
-          if (key === 'm') numEl.innerHTML = Math.round(val) + '<small>مليار ' + C().cur + '</small>';
+          if (key === 'm') numEl.innerHTML = Math.round(val) + ' <small>مليار دولار</small>';
           else numEl.innerHTML = Math.round(val) + '<small>%</small>';
         }
         if (barEl && key !== 'm') barEl.style.width = Math.max(0, Math.min(100, val)) + '%';
@@ -292,45 +631,100 @@
   }
 
   function render() {
-    if (!S) { app.innerHTML = select(); prevStats = null; return; }
+    if (S && window.genCards) { try { window.genCards(N.country(S.country)); } catch (e) {} }
+    if (!S) {
+      app.innerHTML = select(); prevStats = null; loadWorld();
+      var sv = loadSave(); if (sv) setTimeout(function () { flyTo(sv.country); }, 120);
+      return;
+    }
     switch (S.phase) {
       case 'decision': app.innerHTML = decision(); break;
       case 'outcome': app.innerHTML = outcome(); break;
       case 'event': app.innerHTML = event(); break;
+      case 'eventResult': app.innerHTML = eventResult(); break;
+      case 'mercy': app.innerHTML = mercy(); break;
       case 'election': app.innerHTML = election(); break;
       case 'over': app.innerHTML = over(); break;
-      default: app.innerHTML = select();
+      default: app.innerHTML = decision();
     }
     if (S.phase === 'election') {
       var fill = document.getElementById('fill');
       if (fill) setTimeout(function () { fill.style.width = S.election.votes + '%'; }, 90);
       sfx(S.election.passed ? 'win' : 'bad');
     }
-    if (S.phase === 'over') sfx(S.over && S.over.reason === 'win' ? 'win' : 'bad');
+    if (S.phase === 'over') { sfx(S.over && S.over.reason === 'win' ? 'win' : 'bad'); archAdd(); }
     animateStats();
+    setTimeout(function () {
+      var sc = app.querySelector('.screen');
+      if (sc) sc.style.animation = 'none';
+    }, 340);
     window.scrollTo({ top: 0, behavior: 'smooth' });
     save();
   }
 
-  function snapshot() { prevStats = { p: S.p, e: S.e, a: S.a, s: S.s, m: S.m }; }
+  var worldLoaded = false;
+  function loadWorld() {
+    var box = document.getElementById('worldmap');
+    if (!box || box.getAttribute('data-done')) return;
+    box.setAttribute('data-done', '1');
+    fetch('art/maps/world.svg').then(function (r) { return r.text(); }).then(function (t) {
+      box.innerHTML = t;
+      var svg = box.querySelector('svg');
+      if (svg) { svg.removeAttribute('width'); svg.removeAttribute('height'); svg.setAttribute('preserveAspectRatio', 'xMidYMid meet'); }
+    }).catch(function () { box.style.display = 'none'; });
+  }
+
+  var WORLD0 = [-1001, -508, 2002, 1016], worldAnim = null;
+  function worldSvg() { var b = document.getElementById('worldmap'); return b ? b.querySelector('svg') : null; }
+  function flyTo(code) {
+    var svg = worldSvg(); if (!svg) return;
+    var art = ART[code];
+    var g = art ? svg.querySelector('#map-' + art) : null;
+    Array.prototype.forEach.call(svg.querySelectorAll('#playable g'), function (x) { x.classList.remove('on'); });
+    if (!g) { animateBox(svg, WORLD0); return; }
+    g.classList.add('on');
+    var bb;
+    try { bb = g.getBBox(); } catch (e) { return; }
+    var pad = Math.max(bb.width, bb.height) * 1.9 + 60;
+    animateBox(svg, [bb.x + bb.width / 2 - pad, bb.y + bb.height / 2 - pad * 0.62, pad * 2, pad * 1.24]);
+  }
+  function animateBox(svg, to) {
+    var from = (svg.getAttribute('viewBox') || WORLD0.join(' ')).split(/[\s,]+/).map(Number);
+    if (from.length !== 4) from = WORLD0.slice();
+    var t0 = performance.now(), dur = 520;
+    if (worldAnim) cancelAnimationFrame(worldAnim);
+    function step(now) {
+      var k = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - k, 3);
+      var v = from.map(function (f, i) { return f + (to[i] - f) * e; });
+      svg.setAttribute('viewBox', v.join(' '));
+      if (k < 1) worldAnim = requestAnimationFrame(step);
+    }
+    worldAnim = requestAnimationFrame(step);
+  }
+
+  function snapshot() { prevStats = { p: S.p, e: S.e, a: S.a, s: S.s, r: S.r, m: S.m }; }
 
   /* ---------- sheets ---------- */
   function openSheet(html) { sheetBody.innerHTML = html; sheet.classList.remove('hidden'); }
-  function closeSheet() { sheet.classList.add('hidden'); }
+  function closeSheet() { sheet.classList.add('hidden'); var svg = worldSvg(); if (svg) { Array.prototype.forEach.call(svg.querySelectorAll('#playable g'), function (x) { x.classList.remove('on'); }); animateBox(svg, WORLD0); } }
 
   function historySheet() {
     var items = (S && S.history) ? S.history.slice().reverse() : [];
     var body = items.length ? items.map(function (h) {
-      return '<div class="li"><div class="dd">يوم ' + h.day + '</div><div class="cc"><b>' + h.title + '</b><span>' + h.choice + '</span></div></div>';
+      return '<div class="li"><div class="dd">' + stamp(h.day) + '</div><div class="cc"><b>' + h.title + '</b><span>' + h.choice + '</span></div></div>';
     }).join('') : '<p>لسه مفيش قرارات اتاخدت.</p>';
     openSheet('<h3>سجل الرئاسة</h3><div class="log">' + body + '</div>' +
       '<div style="height:14px"></div><button class="btn btn-quiet" data-act="closeSheet">اقفل</button>');
   }
 
   function spark(key, color, label, unit) {
-    var data = (S.series || []).map(function (x) { return x[key]; });
-    if (data.length < 2) data = [data[0] || 0, data[0] || 0];
-    var w = 300, h = 78, pad = 4;
+    var raw = (S.series || []).map(function (x) { return x[key]; });
+    if (raw.length < 3) {
+      return '<div class="chart"><div class="chead"><span class="cl" style="color:' + color + '">' +
+        ic(key === 'm' ? 'treasury' : key) + label + '</span><span class="cv" dir="ltr">' + (raw[0] || 0) + '<small>' + unit + '</small></span></div>' +
+        '<div class="cwait">الخط هيبدأ يترسم بعد كام قرار</div></div>';
+    }
+    var data = raw, w = 300, h = 78, pad = 4;
     var min = Math.min.apply(null, data), max = Math.max.apply(null, data);
     if (max - min < 4) { var mid = (max + min) / 2; min = mid - 2; max = mid + 2; }
     var pts = data.map(function (v, i) {
@@ -348,17 +742,17 @@
         '<path d="' + area + '" fill="' + color + '" opacity=".08"/>' +
         '<path class="cl' + key + '" d="' + line + '" fill="none" stroke="' + color + '" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>' +
       '</svg>' +
-      '<div class="caxis"><span>يوم 1</span><span>يوم ' + S.day + '</span></div>' +
+      '<div class="caxis"><span>' + stamp(1) + '</span><span>' + stamp(S.day) + '</span></div>' +
       '</div>';
   }
 
   function chartSheet() {
     if (!S || !S.series) { toast('لسه مفيش بيانات كفاية'); return; }
-    var body = spark('p', '#58A57E', 'رضا الشارع', '%') +
+    var body = spark('p', '#58A57E', 'الشعب', '%') +
       spark('e', '#6E93C9', 'الاقتصاد', '%') +
-      spark('m', '#C6A15B', 'الخزينة', ' مليار');
+      spark('m', '#C6A15B', 'الخزينة', ' مليار دولار');
     openSheet('<h3>الأداء خلال الفترة</h3>' + body +
-      '<p style="margin-top:10px;font-size:10.5px;color:var(--faint)">الخط بيبدأ من يوم 1 لحد النهاردة. الأرقام بتتحسب بعد كل يوم.</p>' +
+      '<p style="margin-top:10px;font-size:10.5px;color:var(--faint)">الخط بيبدأ من أول شهر لحد الشهر الحالي. الأرقام بتتحسب بعد كل قرار.</p>' +
       '<button class="btn btn-quiet" data-act="closeSheet">اقفل</button>');
     setTimeout(function () {
       Array.prototype.forEach.call(sheetBody.querySelectorAll('path[class^="cl"]'), function (p) {
@@ -371,57 +765,121 @@
   }
 
   function tutorial() {
-    openSheet('<h3>قبل ما تبدأ — ٣ حاجات بس</h3>' +
+    openSheet('<h3>قبل ما تبدأ — 4 حاجات بس</h3>' +
       '<div class="tut">' +
-        '<div class="tstep"><span class="tn">1</span><div><b>كل يوم قرار واحد</b><span>اقرا الكارت، واختار من ٢ أو ٣ اختيارات. مفيش مؤقت، ومفيش تعقيد.</span></div></div>' +
-        '<div class="tstep"><span class="tn">2</span><div><b>٥ أرقام بتتحرك</b><span>رضا الشارع، الاقتصاد، الجيش، الأمن، والخزينة. الشرائط الصغيرة تحت كل اختيار بتقول إيه اللي هيزيد وإيه اللي هيقل.</span></div></div>' +
-        '<div class="tstep"><span class="tn">3</span><div><b>كل ١٥ يوم انتخابات</b><span>محتاج رضا الشارع يكفي. ٣ فترات كاملة = حكم تاريخي، وأي رقم يوصل صفر = نهاية الحكم.</span></div></div>' +
+        '<div class="tstep"><span class="tn">1</span><div><b>كل شهر قرار واحد</b><span>كارت واحد و3 اختيارات. اقرا، اختار، وخلاص. مفيش مؤقت.</span></div></div>' +
+        '<div class="tstep"><span class="tn">2</span><div><b>5 مؤشرات + خزينة</b><span>الشعب، الاقتصاد، الجيش، الأمن، السمعة، والخزينة. الخزينة = الفلوس اللي بتصرف منها، ولو خلصت الاختيارات الغالية بتتقفل.</span></div></div>' +
+        '<div class="tstep"><span class="tn">3</span><div><b>مش كل أثر واضح</b><span>قبل ما تختار هتشوف اتجاه الأثر بس (فوق/تحت)، والأرقام بتظهر بعد القرار. وبعض القرارات أثرها بيظهر بعد شهور.</span></div></div>' +
+        '<div class="tstep"><span class="tn">4</span><div><b>كل 15 قرار محطة انتخابية</b><span>محتاج نصيبك من الأصوات يوصل للحد المطلوب. 3 فترات كاملة = حكم تاريخي، وأي مؤشر يوصل صفر = نهاية الحكم.</span></div></div>' +
       '</div>' +
-      '<button class="btn btn-primary" data-act="closeSheet" style="margin-top:14px">فهمت، ابدأ</button>' +
+      '<button class="btn btn-primary" data-act="closeTut" style="margin-top:14px">فهمت، ابدأ</button>' +
       '<div style="height:8px"></div><button class="btn btn-quiet" data-act="rules">التفاصيل الكاملة</button>');
   }
 
   function rulesSheet() {
+    var c = C();
     var rows = [
-      ['clock', 'كل يوم بيجيلك قرار واحد. مفيش يوم بيعدي من غير ما تختار.'],
-      ['people', 'الأرقام اللي تحت بتتحرك على طول: رضا الشارع، الاقتصاد، الجيش، الأمن، والخزينة.'],
-      ['trend', 'قبل ما تختار، الشرائط الصغيرة بتقول إيه اللي هيزيد وإيه اللي هيقل — بس مش بالظبط كام.'],
-      ['alert', 'بعد كل قرار ممكن يجي خبر عاجل يغيّر الحساب من غير ما يسألك.'],
-      ['ballot', 'كل ١٥ يوم انتخابات. النتيجة بتحسب من الأربعة مؤشرات، ورضا الشارع هو الأثقل.'],
-      ['check', '٣ فترات كاملة = حكم تاريخي. أي مؤشر يوصل صفر = نهاية الحكم، وممكن تخسر الانتخابات كمان.'],
-      ['book', 'مرة واحدة في الحكم، لو أي مؤشر وصل صفر، البلد بتديك فرصة رجوع أخيرة.']
+      ['clock', 'كل قرار = شهر. مفيش شهر بيعدي من غير ما تختار.'],
+      ['people', 'المؤشرات: الشعب، الاقتصاد، الجيش، الأمن، السمعة. كل واحد من 0 لـ100.'],
+      ['treasury', 'الخزينة بالدولار: بتبدأ ' + N.budgetOf(c) + ' مليار دولار (تقدير 35% من ناتج ' + c.ar + ')، والدخل الشهري حوالي ' + N.income(S || { m0: N.budgetOf(c), e: 55 }) + ' مليار. الاختيار الغالي بيتقفل لو الخزينة مش كفاية.'],
+      ['trend', 'مش كل أثر ظاهر. بعض الاختيارات أثرها بيظهر بعد شهور، وبعضها بيفتح مشروع 4 شهور بشريط تقدم.'],
+      ['alert', 'بعد كل قرار ممكن يجي حدث طارئ بقراره.'],
+      ['ballot', 'كل 15 قرار محطة انتخابية. الحد المطلوب: ' + N.NEEDS.join(' / ') + ' للتلات فترات.'],
+      ['check', '3 فترات كاملة = حكم تاريخي. أي مؤشر يوصل صفر = نهاية الحكم.'],
+      ['advice', 'مرة واحدة بس في الحكم، لو مؤشر وصل صفر، البلد بيديك لقطة رجوع. بعدها مفيش.']
     ].map(function (x) { return '<div class="rl">' + ic(x[0]) + '<span>' + x[1] + '</span></div>'; }).join('');
     openSheet('<h3>إزاي بتتلعب</h3>' +
-      '<div class="rl">' + ic('flag') + '<span>انت بتحكم <b>' + C().ar + '</b> · ' + fmtN(C().pop) + ' نسمة · الناتج ' + fmtN(C().gdp) + ' دولار · التضخم ' + C().infl + '% · البطالة ' + C().unemp + '%</span></div>' +
+      '<div class="rl">' + ic('flag') + '<span><b>' + c.ar + '</b> · ' + fmtN(c.pop) + ' نسمة · الناتج ' + fmtN(c.gdp) + ' دولار · التضخم ' + (c.infl || 0) + '% · البطالة ' + (c.unemp || 0) + '%' + (c.cur ? ' · العملة ' + c.cur : '') + '</span></div>' +
       rows +
       '<p style="margin-top:14px;font-size:10.5px;color:var(--faint)">على الكمبيوتر: 1 / 2 / 3 للاختيار، وEnter أو مسافة للتكميل.</p>' +
       '<button class="btn btn-quiet" data-act="closeSheet">اقفل</button>' +
-      '<div style="height:8px"></div><button class="btn btn-quiet" data-act="changeCountry">تغيير البلد (هيبدأ حكم جديد)</button>');
+      '<div style="height:8px"></div><button class="btn btn-quiet" data-act="leaveGame">سيب الحكم وارجع للقائمة</button>');
+  }
+
+  function archiveSheet() {
+    var list = archList();
+    var reasons = { win: 'حكم تاريخي', election: 'خسارة الصندوق', people: 'الشعب', economy: 'الاقتصاد', security: 'الأمن', army: 'الجيش', reputation: 'السمعة', money: 'الخزينة' };
+    var body = list.length ? list.map(function (x) {
+      return '<div class="li"><div class="dd">' + (x.d || 0) + '</div><div class="cc"><b>' + (N.country(x.c).ar || x.c) + ' — ' + (reasons[x.r] || x.r) + '</b><span>' + (x.mode === 'fast' ? 'جولة سريعة · ' : '') + (x.t || 1) + ' فترات</span></div></div>';
+    }).join('') : '<p>لسه مفيش أحكام مسجلة.</p>';
+    openSheet('<h3>أحكامك السابقة</h3><div class="log">' + body + '</div><div style="height:14px"></div><button class="btn btn-quiet" data-act="closeSheet">اقفل</button>');
+  }
+
+  function menuSheet() {
+    openSheet('<h3>القايمة</h3>' +
+      '<button class="btn btn-quiet" data-act="rules" style="margin-bottom:8px">إزاي بتتلعب</button>' +
+      '<button class="btn btn-quiet" data-act="history" style="margin-bottom:8px">سجل القرارات</button>' +
+      '<button class="btn btn-quiet" data-act="charts" style="margin-bottom:8px">الأداء</button>' +
+      '<button class="btn btn-quiet" data-act="leaveGame">سيب الحكم وارجع للقائمة</button>' +
+      '<div style="height:8px"></div><button class="btn btn-quiet" data-act="closeSheet">اقفل</button>');
+  }
+  function confirmSheet(code) {
+    var c = N.country(code);
+    flyTo(code);
+    var s0 = N.startStats(c);
+    openSheet('<h3>تحكم ' + c.ar + '؟</h3>' +
+      '<div class="cfacts">' +
+        '<div class="cf"><i>سكان</i><b><bdi dir="ltr">' + fmtN(c.pop) + '</bdi></b></div>' +
+        '<div class="cf"><i>الناتج (2025)</i><b><bdi dir="ltr">' + fmtN(c.gdp) + ' $</bdi></b></div>' +
+        '<div class="cf"><i>تضخم</i><b><bdi dir="ltr">' + (c.infl || 0) + '%</bdi></b></div>' +
+        '<div class="cf"><i>بطالة</i><b><bdi dir="ltr">' + (c.unemp || 0) + '%</bdi></b></div>' +
+        '<div class="cf"><i>خزينة البداية</i><b><bdi dir="ltr">' + s0.m + ' مليار دولار</bdi></b></div>' +
+        '<div class="cf"><i>العملة</i><b>' + (c.cur || 'دولار') + '</b></div>' +
+      '</div>' +
+      (c.issues && c.issues.length ? '<p style="margin-top:10px">أهم الملفات: ' + c.issues.slice(0, 3).join(' · ') + '</p>' : '') +
+      '<p style="font-size:11px;color:var(--faint)">3 فترات، كل واحدة 15 قرار (سنة وشوية)، ومحطة انتخابية في آخر كل فترة.</p>' +
+      '<button class="btn btn-primary" data-act="start" data-code="' + code + '" style="margin-top:8px">ابدأ الحكم' + ic('arrow') + '</button>' +
+      '<div style="height:8px"></div><button class="btn btn-quiet" data-act="closeSheet">رجوع للقائمة</button>');
   }
 
   /* ---------- actions ---------- */
+  function stampPress(el) {
+    if (!el) return;
+    el.classList.add('pressed');
+    setTimeout(function () { el.classList.remove('pressed'); }, 180);
+  }
   function pick(i) {
     if (!S || S.phase !== 'decision') return;
     snapshot();
+    stampPress(document.querySelector('.opt[data-i="' + i + '"]'));
     var res = N.choose(S, i);
-    if (!res) { toast('القرار ده مش متاح'); return; }
+    if (!res) { toast('القرار ده مش متاح — الخزينة مش كفاية'); return; }
     sfx('tap');
     render();
   }
+  function bail() {
+    if (!S || S.phase !== 'decision') return;
+    snapshot();
+    if (N.bail) N.bail(S); else { S.p = Math.max(0, S.p - 2); S.phase = 'outcome'; }
+    render();
+  }
+  function pickEvent(i) {
+    if (!S || S.phase !== 'event') return;
+    snapshot();
+    var res = N.chooseEvent(S, i);
+    if (!res) return;
+    sfx('tap');
+    render();
+  }
+
   function next() {
     if (!S) return;
     snapshot();
     if (S.phase === 'outcome') N.continueFromOutcome(S);
-    else if (S.phase === 'event') N.continueFromEvent(S);
+    else if (S.phase === 'event' || S.phase === 'eventResult') N.continueFromEvent(S);
+    else if (S.phase === 'mercy') N.continueFromMercy(S);
     else if (S.phase === 'election') N.continueFromElection(S);
     if (S.phase === 'over') clearSave();
     render();
   }
+
   function startNew(code) {
+    closeSheet();
     S = N.newGame(undefined, code || 'EG'); prevStats = null; clearSave(); render();
+    try { history.pushState({ g: 1 }, '', location.pathname); } catch (e) {}
     var seen = false;
-    try { seen = localStorage.getItem('nile.tut.v1') === '1'; } catch (e) {}
-    if (!seen) { setTimeout(tutorial, 260); try { localStorage.setItem('nile.tut.v1', '1'); } catch (e) {} }
+    try { seen = localStorage.getItem('nile.tut.v2') === '1'; } catch (e) {}
+    if (!seen) setTimeout(tutorial, 300);
   }
   function toggleSound() {
     soundOn = !soundOn;
@@ -430,37 +888,87 @@
     render();
   }
 
+  app.addEventListener('input', function (e) {
+    if (e.target && e.target.id === 'q') {
+      selQuery = e.target.value;
+      var cl = document.getElementById('clist');
+      if (cl) cl.innerHTML = countryList();
+    }
+  });
+
   app.addEventListener('click', function (e) {
     var btn = e.target.closest('[data-act]'); if (!btn) return;
     var act = btn.getAttribute('data-act');
     if (act === 'pick') pick(parseInt(btn.getAttribute('data-i'), 10));
-    else if (act === 'next' || act === 'next2' || act === 'afterElection') next();
+    else if (act === 'pickEvent') pickEvent(parseInt(btn.getAttribute('data-i'), 10));
+    else if (act === 'next' || act === 'next2' || act === 'afterElection' || act === 'afterMercy') next();
     else if (act === 'new') { S = null; clearSave(); render(); }
+    else if (act === 'menu') menuSheet();
+    else if (act === 'ask') confirmSheet(btn.getAttribute('data-code'));
+    else if (act === 'bail') bail();
     else if (act === 'start') startNew(btn.getAttribute('data-code'));
-    else if (act === 'more') { var m = document.getElementById('moreWrap'); m.classList.toggle('open'); }
-    else if (act === 'resume') { S = loadSave(); if (!S) { render(); return; } prevStats = null; render(); }
+    else if (act === 'region') {
+      var rg = btn.getAttribute('data-region'); selOpen[rg] = !selOpen[rg];
+      var cl2 = document.getElementById('clist'); if (cl2) cl2.innerHTML = countryList();
+    }
+    else if (act === 'resume') {
+      S = loadSave();
+      if (!S) { render(); return; }
+      prevStats = null;
+      var away = S.savedAt ? Math.floor((Date.now() - S.savedAt) / 86400000) : 0;
+      if (away >= 1 && S.phase === 'decision') {
+        var days = Math.min(away, 5);
+        for (var i = 0; i < days; i++) { S.m += N.income(S); N.drift(S); }
+        S.m += 0;
+        S.headline = 'غبت فترة. البلد اتحرك من غيرك، والخزينة دفعت.';
+        S.away = days;
+      }
+      render();
+      if (S.away) toast('غبت فترة — الشارع اتكلم');
+    }
+    else if (act === 'share') drawCard();
+    else if (act === 'archive') archiveSheet();
     else if (act === 'history') historySheet();
     else if (act === 'rules') rulesSheet();
+    else if (act === 'menu') menuSheet();
     else if (act === 'sound') toggleSound();
     else if (act === 'charts') chartSheet();
-    else if (act === 'changeCountry') { closeSheet(); S = null; clearSave(); render(); }
+    else if (act === 'leaveGame') { save(); closeSheet(); S = null; render(); }
+    else if (act === 'newCountry') { save(); closeSheet(); S = null; render(); }
   });
 
   sheet.addEventListener('click', function (e) {
     if (e.target.classList.contains('sheet-bg')) { closeSheet(); return; }
     var btn = e.target.closest('[data-act]');
-    if (btn && btn.getAttribute('data-act') === 'closeSheet') closeSheet();
+    if (!btn) return;
+    var act = btn.getAttribute('data-act');
+    if (act === 'closeSheet') closeSheet();
+    else if (act === 'closeTut') { try { localStorage.setItem('nile.tut.v2', '1'); } catch (err) {} closeSheet(); }
+    else if (act === 'rules') rulesSheet();
+    else if (act === 'menu') menuSheet();
+    else if (act === 'start') startNew(btn.getAttribute('data-code'));
+    else if (act === 'leaveGame') { save(); closeSheet(); S = null; render(); }
+    else if (act === 'newCountry') { save(); closeSheet(); S = null; render(); }
   });
 
   document.addEventListener('keydown', function (e) {
     if (e.key === 'Escape') { closeSheet(); return; }
     if (!S || !sheet.classList.contains('hidden')) return;
-    if (S.phase === 'decision' && /^[1-4]$/.test(e.key)) {
+    if ((S.phase === 'decision' || S.phase === 'event') && /^[1-4]$/.test(e.key)) {
+      if (S.phase === 'event') {
+        var evo = S.pendingEvent && S.pendingEvent.opts;
+        if (evo && evo[parseInt(e.key, 10) - 1]) { e.preventDefault(); pickEvent(parseInt(e.key, 10) - 1); }
+        return;
+      }
       var idx = parseInt(e.key, 10) - 1, card = N.findCard(S.cur);
       if (card && card.opts[idx]) { e.preventDefault(); pick(idx); }
-    } else if ((S.phase === 'outcome' || S.phase === 'event' || S.phase === 'election') && (e.key === 'Enter' || e.key === ' ')) {
+    } else if ((S.phase === 'outcome' || S.phase === 'eventResult' || S.phase === 'election' || S.phase === 'mercy') && (e.key === 'Enter' || e.key === ' ')) {
       e.preventDefault(); next();
     }
+  });
+
+  window.addEventListener('popstate', function () {
+    if (S && S.phase !== 'over') { save(); S = null; render(); }
   });
 
   /* ---------- boot ---------- */
@@ -468,4 +976,5 @@
     window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });
   }
   app.innerHTML = select();
+  loadWorld();
 })();
